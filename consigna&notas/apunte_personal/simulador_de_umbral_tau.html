@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entendiendo el Umbral Tau</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        canvas { width: 100%; height: auto; display: block; }
+        input[type=range] { accent-color: #3b82f6; }
+    </style>
+</head>
+<body class="p-4 md:p-8 flex justify-center items-center min-h-screen">
+
+    <div class="max-w-5xl w-full bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-200">
+        
+        <div class="bg-slate-800 text-white p-6">
+            <h1 class="text-2xl font-bold mb-2">Simulador: El Umbral Tau ($\tau$) en Acción</h1>
+            <p class="text-slate-300 text-sm">
+                Mueve la perilla de Tau. Observa cómo cambia la "línea de corte" en el gráfico de la izquierda, 
+                modificando directamente los errores agronómicos, y cómo esto representa moverse por la Curva ROC a la derecha.
+            </p>
+        </div>
+
+        <div class="p-6">
+            <div class="mb-6 p-4 bg-slate-50 rounded-xl border border-slate-200">
+                <div class="flex justify-between items-center mb-2">
+                    <label class="font-bold text-slate-700">Umbral de Exigencia Tau ($\tau$): <span id="tauValueText" class="text-blue-600 text-lg">0.50</span></label>
+                    <span class="text-xs font-semibold px-2 py-1 bg-slate-200 text-slate-600 rounded">P(healthy) > $\tau$</span>
+                </div>
+                <input type="range" id="tauSlider" min="0" max="100" value="50" class="w-full h-2 bg-slate-300 rounded-lg appearance-none cursor-pointer">
+                <div class="flex justify-between text-xs text-slate-500 mt-2 font-medium">
+                    <span>$\tau = 0.0$ (Relajado, pasan todas)</span>
+                    <span>$\tau = 0.5$ (Corte estándar ciego)</span>
+                    <span>$\tau = 1.0$ (Máxima Bioseguridad)</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                <div class="p-3 bg-red-50 border border-red-200 rounded-lg text-center">
+                    <div class="text-xs font-bold text-red-600 uppercase">Falsos Negativos</div>
+                    <div class="text-xs text-slate-600 mb-1">Enfermas que escapan</div>
+                    <div id="fnText" class="text-2xl font-bold text-red-700">--%</div>
+                </div>
+                <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-center">
+                    <div class="text-xs font-bold text-emerald-600 uppercase">Sensibilidad (Recall)</div>
+                    <div class="text-xs text-slate-600 mb-1">Enfermedades atrapadas</div>
+                    <div id="tprText" class="text-2xl font-bold text-emerald-700">--%</div>
+                </div>
+                <div class="p-3 bg-orange-50 border border-orange-200 rounded-lg text-center">
+                    <div class="text-xs font-bold text-orange-600 uppercase">Falsos Positivos</div>
+                    <div class="text-xs text-slate-600 mb-1">Sanas arrancadas por error</div>
+                    <div id="fprText" class="text-2xl font-bold text-orange-700">--%</div>
+                </div>
+                <div class="p-3 bg-blue-50 border border-blue-200 rounded-lg text-center">
+                    <div class="text-xs font-bold text-blue-600 uppercase">Especificidad</div>
+                    <div class="text-xs text-slate-600 mb-1">Sanas que dejas en paz</div>
+                    <div id="tnrText" class="text-2xl font-bold text-blue-700">--%</div>
+                </div>
+            </div>
+
+            <canvas id="tauCanvas" width="900" height="350"></canvas>
+            
+            <div id="alertBox" class="mt-4 p-3 rounded-lg text-sm font-medium transition-colors hidden">
+                <!-- Mensaje dinámico de agronomía -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('tauCanvas');
+        const ctx = canvas.getContext('2d');
+        const slider = document.getElementById('tauSlider');
+        
+        // Elementos de UI
+        const tauValueText = document.getElementById('tauValueText');
+        const fnText = document.getElementById('fnText');
+        const tprText = document.getElementById('tprText');
+        const fprText = document.getElementById('fprText');
+        const tnrText = document.getElementById('tnrText');
+        const alertBox = document.getElementById('alertBox');
+
+        // Función matemática: Campana de Gauss
+        function gaussian(x, mean, stdDev) {
+            return Math.exp(-0.5 * Math.pow((x - mean) / stdDev, 2)) / (stdDev * Math.sqrt(2 * Math.PI));
+        }
+
+        // Parámetros de las distribuciones (Representando un modelo ya entrenado, AUC alto)
+        const meanDiseased = 0.25; // La mayoría de las enfermas tienen un score P(healthy) bajo
+        const meanHealthy = 0.75;  // La mayoría de las sanas tienen un score P(healthy) alto
+        const stdDev = 0.15;
+
+        // Precalcular la Curva ROC completa para dibujarla
+        const rocPoints = [];
+        for (let t = 1.0; t >= 0; t -= 0.01) {
+            let tpr = 0, fpr = 0;
+            // Integración simple
+            for (let x = 0; x <= 1; x += 0.01) {
+                const probD = gaussian(x, meanDiseased, stdDev);
+                const probH = gaussian(x, meanHealthy, stdDev);
+                // Si el score de salud es MENOR o IGUAL al umbral, lo declaramos ENFERMO
+                if (x <= t) {
+                    tpr += probD; // Verdadero positivo (enferma catalogada enferma)
+                    fpr += probH; // Falso positivo (sana catalogada enferma)
+                }
+            }
+            // Normalizar (aproximado)
+            rocPoints.push({
+                tau: t,
+                fpr: Math.min(fpr / (100 * stdDev * Math.sqrt(2*Math.PI)), 1),
+                tpr: Math.min(tpr / (100 * stdDev * Math.sqrt(2*Math.PI)), 1)
+            });
+        }
+
+        function drawScene() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            const tau = parseInt(slider.value) / 100;
+            tauValueText.innerText = tau.toFixed(2);
+
+            // --- SECCIÓN 1: DISTRIBUCIONES (Izquierda) ---
+            const distW = 450;
+            const distH = 280;
+            const offX = 40;
+            const offY = 300;
+
+            // Eje X
+            ctx.beginPath();
+            ctx.moveTo(offX, offY);
+            ctx.lineTo(offX + distW, offY);
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            ctx.fillStyle = '#64748b';
+            ctx.font = '11px Inter';
+            ctx.fillText('0.0 (Seguro Enferma)', offX, offY + 20);
+            ctx.fillText('P(healthy) emitido por el modelo', offX + 130, offY + 35);
+            ctx.fillText('1.0 (Seguro Sana)', offX + distW - 90, offY + 20);
+
+            let currentTPR = 0, currentFPR = 0, currentFN = 0, currentTN = 0;
+
+            // Dibujar áreas según Tau
+            const tauPixelX = offX + (tau * distW);
+
+            for(let x = 0; x <= 1; x += 0.005) {
+                const px = offX + (x * distW);
+                const pyD = offY - (gaussian(x, meanDiseased, stdDev) * 60);
+                const pyH = offY - (gaussian(x, meanHealthy, stdDev) * 60);
+
+                const width = (0.005 * distW);
+
+                // ENFERMAS (Curva Roja)
+                ctx.fillStyle = px <= tauPixelX ? 'rgba(16, 185, 129, 0.6)' : 'rgba(239, 68, 68, 0.7)'; 
+                if(px <= tauPixelX) {
+                    ctx.fillStyle = 'rgba(16, 185, 129, 0.7)'; // Atrapada (Verde oscuro, TP)
+                    currentTPR += gaussian(x, meanDiseased, stdDev);
+                } else {
+                    ctx.fillStyle = 'rgba(239, 68, 68, 0.8)'; // Se escapó (Rojo intenso, FN)
+                    currentFN += gaussian(x, meanDiseased, stdDev);
+                }
+                ctx.fillRect(px, pyD, width, offY - pyD);
+
+                // SANAS (Curva Verde base)
+                if(px <= tauPixelX) {
+                    ctx.fillStyle = 'rgba(249, 115, 22, 0.6)'; // Arrancada por error (Naranja, FP)
+                    currentFPR += gaussian(x, meanHealthy, stdDev);
+                } else {
+                    ctx.fillStyle = 'rgba(59, 130, 246, 0.4)'; // Dejada en paz (Azul claro, TN)
+                    currentTN += gaussian(x, meanHealthy, stdDev);
+                }
+                ctx.fillRect(px, pyH, width, offY - pyH);
+            }
+
+            // Normalizar porcentajes
+            const totalD = currentTPR + currentFN;
+            const totalH = currentFPR + currentTN;
+            const pTPR = (currentTPR / totalD) * 100;
+            const pFN = (currentFN / totalD) * 100;
+            const pFPR = (currentFPR / totalH) * 100;
+            const pTN = (currentTN / totalH) * 100;
+
+            // Dibujar la línea de Tau
+            ctx.beginPath();
+            ctx.moveTo(tauPixelX, offY + 10);
+            ctx.lineTo(tauPixelX, 40);
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([5, 5]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            
+            // Etiqueta Tau
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 14px Inter';
+            ctx.fillText('Línea de Corte (τ)', tauPixelX - 50, 30);
+
+            // --- SECCIÓN 2: CURVA ROC (Derecha) ---
+            const rocOffX = 580;
+            const rocOffY = 300;
+            const rocSize = 250;
+
+            ctx.beginPath();
+            ctx.moveTo(rocOffX, rocOffY);
+            ctx.lineTo(rocOffX + rocSize, rocOffY);
+            ctx.moveTo(rocOffX, rocOffY);
+            ctx.lineTo(rocOffX, rocOffY - rocSize);
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = '#64748b';
+            ctx.font = '11px Inter';
+            ctx.fillText('Tasa Falsos Positivos (FPR)', rocOffX + 40, rocOffY + 20);
+            ctx.save();
+            ctx.translate(rocOffX - 15, rocOffY - 70);
+            ctx.rotate(-Math.PI/2);
+            ctx.fillText('Sensibilidad (TPR)', 0, 0);
+            ctx.restore();
+
+            // Dibujar Curva
+            ctx.beginPath();
+            rocPoints.forEach((p, index) => {
+                const px = rocOffX + (p.fpr * rocSize);
+                const py = rocOffY - (p.tpr * rocSize);
+                if(index === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            });
+            ctx.strokeStyle = '#cbd5e1'; // Gris suave para toda la curva
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // Dibujar Punto Tau Actual en la ROC
+            const currentRocX = rocOffX + ((pFPR/100) * rocSize);
+            const currentRocY = rocOffY - ((pTPR/100) * rocSize);
+            
+            // Líneas guías del punto
+            ctx.beginPath();
+            ctx.moveTo(currentRocX, rocOffY);
+            ctx.lineTo(currentRocX, currentRocY);
+            ctx.lineTo(rocOffX, currentRocY);
+            ctx.strokeStyle = '#3b82f6';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([4, 4]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // El punto
+            ctx.beginPath();
+            ctx.arc(currentRocX, currentRocY, 6, 0, Math.PI*2);
+            ctx.fillStyle = '#2563eb';
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Títulos generales
+            ctx.fillStyle = '#1e293b';
+            ctx.font = 'bold 16px Inter';
+            ctx.fillText('1. La Decisión en el Campo', offX + 100, 20);
+            ctx.fillText('2. El Punto en la Curva ROC', rocOffX + 20, 20);
+
+            // --- ACTUALIZAR HTML ---
+            fnText.innerText = pFN.toFixed(1) + '%';
+            tprText.innerText = pTPR.toFixed(1) + '%';
+            fprText.innerText = pFPR.toFixed(1) + '%';
+            tnrText.innerText = pTN.toFixed(1) + '%';
+
+            // Mensajes dinámicos agronómicos
+            alertBox.classList.remove('hidden', 'bg-red-100', 'text-red-800', 'bg-emerald-100', 'text-emerald-800', 'bg-orange-100', 'text-orange-800');
+            
+            if (tau < 0.3) {
+                alertBox.classList.add('bg-red-100', 'text-red-800');
+                alertBox.innerHTML = `<strong>¡Peligro Epidémico!</strong> Tu umbral es muy bajo. El ${pFN.toFixed(1)}% de las enfermedades se están escapando al campo disfrazadas de plantas sanas.`;
+            } else if (tau >= 0.7 && tau <= 0.85) {
+                alertBox.classList.add('bg-emerald-100', 'text-emerald-800');
+                alertBox.innerHTML = `<strong>¡Punto Óptimo (Tu Proyecto)!</strong> Atrapas casi el 95% de las enfermedades, aceptando un nivel manejable de falsas alarmas (${pFPR.toFixed(1)}%). Bioseguridad garantizada.`;
+            } else if (tau > 0.85) {
+                alertBox.classList.add('bg-orange-100', 'text-orange-800');
+                alertBox.innerHTML = `<strong>Demasiado Estricto.</strong> Tu Sensibilidad es perfecta, pero la tasa de Falsos Positivos (${pFPR.toFixed(1)}%) es inaceptable. Arrancarás plantas sanas innecesariamente, perdiendo dinero.`;
+            } else {
+                alertBox.classList.add('bg-blue-100', 'text-blue-800');
+                alertBox.innerHTML = `<strong>Umbral estándar (50%).</strong> Equilibrado, pero para agronomía no es ideal. Aún dejas pasar un ${pFN.toFixed(1)}% de Falsos Negativos. ¡Sube la exigencia!`;
+            }
+        }
+
+        // Listeners
+        slider.addEventListener('input', drawScene);
+        window.addEventListener('load', drawScene);
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entendiendo el AUC</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .app-container {
+            width: 100%;
+            max-width: 900px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            padding: 24px;
+        }
+        canvas {
+            width: 100%;
+            height: auto;
+            max-height: 450px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            margin-top: 16px;
+        }
+        .slider-container {
+            background: #f1f5f9;
+            padding: 16px;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+        input[type=range] {
+            width: 100%;
+            accent-color: #3b82f6;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <h1 class="text-2xl font-bold text-slate-800 mb-2">Visualizador del AUC (Área Bajo la Curva)</h1>
+        <p class="text-slate-600 mb-4 text-sm">
+            Mueve el control de "Inteligencia del Modelo". Observa cómo al separar la distribución de plantas sanas y enfermas, 
+            el <strong>Área Azul (el AUC)</strong> crece. Un AUC de 1.0 significa separación perfecta.
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm mb-4">
+            <div class="p-4 bg-emerald-50 rounded-lg border border-emerald-200">
+                <span class="block font-bold text-emerald-700">Curva Verde (Sanas)</span>
+                <span class="text-emerald-600">Puntajes de riesgo asignados a las plantas realmente sanas.</span>
+            </div>
+            <div class="p-4 bg-red-50 rounded-lg border border-red-200">
+                <span class="block font-bold text-red-700">Curva Roja (Enfermas)</span>
+                <span class="text-red-600">Puntajes de riesgo asignados a las plantas con CBB, CBSD, CGM o CMD.</span>
+            </div>
+        </div>
+
+        <div class="slider-container">
+            <label for="modelQuality" class="block text-sm font-bold text-slate-700 mb-2 flex justify-between">
+                <span>Nivel de Aprendizaje del Modelo (Separa las curvas)</span>
+                <span id="aucValueText" class="text-blue-600 font-bold bg-blue-100 px-2 py-1 rounded">AUC estimado: 0.50</span>
+            </label>
+            <input type="range" id="modelQuality" min="0" max="100" value="0">
+            <div class="flex justify-between text-xs text-slate-500 mt-1">
+                <span>Tirar una moneda (Ignorante)</span>
+                <span>Transfer Learning Completado (Experto)</span>
+            </div>
+        </div>
+
+        <canvas id="aucCanvas" width="900" height="450"></canvas>
+        
+        <div class="mt-4 p-4 bg-blue-50 text-blue-800 rounded-lg text-sm border border-blue-200">
+            <strong>¿Qué significa el número AUC?</strong> Si tu AUC es <span id="aucTextDynamic" class="font-bold">0.50</span>, significa que si agarras una hoja sana al azar y una enferma al azar, hay un <span id="aucTextDynamic2" class="font-bold">50%</span> de probabilidades de que el modelo le asigne más riesgo a la enferma (es decir, no sabe nada).
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('aucCanvas');
+        const ctx = canvas.getContext('2d');
+        const sliderQuality = document.getElementById('modelQuality');
+        const aucValueText = document.getElementById('aucValueText');
+        const aucTextDynamic = document.getElementById('aucTextDynamic');
+        const aucTextDynamic2 = document.getElementById('aucTextDynamic2');
+
+        // Función matemática para crear una campana de Gauss (Distribución normal)
+        function gaussian(x, mean, stdDev) {
+            return Math.exp(-0.5 * Math.pow((x - mean) / stdDev, 2)) / (stdDev * Math.sqrt(2 * Math.PI));
+        }
+
+        function drawScene() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // --- PARÁMETROS DEL MODELO ---
+            // quality va de 0 a 1. 0 = totalmente superpuestas (AUC 0.5), 1 = muy separadas (AUC ~1.0)
+            const quality = parseInt(sliderQuality.value) / 100;
+            
+            // El modelo sano siempre tiende a tener puntajes de riesgo bajos (alrededor de 0.3)
+            const meanHealthy = 0.3;
+            // El modelo enfermo empieza superpuesto (0.3) y a medida que aprende, su media de riesgo sube a 0.8
+            const meanDiseased = 0.3 + (quality * 0.5); 
+            const stdDev = 0.15; // Qué tan "gordas" son las campanas
+
+            // --- SECCIÓN 1: DIBUJAR DISTRIBUCIONES (IZQUIERDA) ---
+            const distWidth = 400;
+            const distHeight = 350;
+            const offsetX = 30;
+            const offsetY = 380;
+            
+            // Ejes de distribuciones
+            ctx.beginPath();
+            ctx.moveTo(offsetX, offsetY);
+            ctx.lineTo(offsetX + distWidth, offsetY); // Eje X (Puntaje de Riesgo 0 a 1)
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            ctx.fillStyle = '#64748b';
+            ctx.font = '12px Inter';
+            ctx.fillText('0.0 (Riesgo Nulo)', offsetX, offsetY + 20);
+            ctx.fillText('1.0 (Riesgo Máximo)', offsetX + distWidth - 110, offsetY + 20);
+            ctx.fillText('Puntaje emitido por la Red Neuronal', offsetX + 80, offsetY + 40);
+
+            // Generar y dibujar las curvas
+            const pointsHealthy = [];
+            const pointsDiseased = [];
+            
+            // Llenar arrays de 0.0 a 1.0 (mapeado a píxeles)
+            for(let x = 0; x <= 1; x += 0.01) {
+                const px = offsetX + (x * distWidth);
+                const pyH = offsetY - (gaussian(x, meanHealthy, stdDev) * 50);
+                const pyD = offsetY - (gaussian(x, meanDiseased, stdDev) * 50);
+                pointsHealthy.push({x: px, y: pyH});
+                pointsDiseased.push({x: px, y: pyD});
+            }
+
+            // Dibujar Sanas (Verde)
+            ctx.beginPath();
+            ctx.moveTo(pointsHealthy[0].x, offsetY);
+            pointsHealthy.forEach(p => ctx.lineTo(p.x, p.y));
+            ctx.lineTo(pointsHealthy[pointsHealthy.length-1].x, offsetY);
+            ctx.fillStyle = 'rgba(16, 185, 129, 0.4)'; // Emerald
+            ctx.fill();
+            ctx.strokeStyle = '#059669';
+            ctx.stroke();
+
+            // Dibujar Enfermas (Rojo)
+            ctx.beginPath();
+            ctx.moveTo(pointsDiseased[0].x, offsetY);
+            pointsDiseased.forEach(p => ctx.lineTo(p.x, p.y));
+            ctx.lineTo(pointsDiseased[pointsDiseased.length-1].x, offsetY);
+            ctx.fillStyle = 'rgba(239, 68, 68, 0.4)'; // Red
+            ctx.fill();
+            ctx.strokeStyle = '#dc2626';
+            ctx.stroke();
+
+            // --- SECCIÓN 2: CALCULAR Y DIBUJAR CURVA ROC Y AUC (DERECHA) ---
+            const rocOffsetX = 480;
+            const rocOffsetY = 380;
+            const rocSize = 350;
+
+            // Ejes ROC
+            ctx.beginPath();
+            ctx.moveTo(rocOffsetX, rocOffsetY);
+            ctx.lineTo(rocOffsetX + rocSize, rocOffsetY); // Eje X (FPR)
+            ctx.moveTo(rocOffsetX, rocOffsetY);
+            ctx.lineTo(rocOffsetX, rocOffsetY - rocSize); // Eje Y (TPR)
+            ctx.strokeStyle = '#94a3b8';
+            ctx.stroke();
+            
+            ctx.fillStyle = '#64748b';
+            ctx.fillText('Tasa Falsos Positivos (FPR)', rocOffsetX + 80, rocOffsetY + 20);
+            ctx.save();
+            ctx.translate(rocOffsetX - 15, rocOffsetY - 100);
+            ctx.rotate(-Math.PI/2);
+            ctx.fillText('Sensibilidad / Recall (TPR)', 0, 0);
+            ctx.restore();
+            
+            // Línea diagonal (Peor caso / AUC 0.5)
+            ctx.beginPath();
+            ctx.moveTo(rocOffsetX, rocOffsetY);
+            ctx.lineTo(rocOffsetX + rocSize, rocOffsetY - rocSize);
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.setLineDash([5, 5]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Calcular puntos ROC evaluando múltiples umbrales (Tau) de 1.0 a 0.0
+            const rocPoints = [];
+            let currentAUC = 0;
+            
+            for(let tau = 1.0; tau >= 0; tau -= 0.02) {
+                let tpr = 0; // True Positive Rate (Enfermas bien clasificadas)
+                let fpr = 0; // False Positive Rate (Sanas mal clasificadas)
+                let totalD = 0;
+                let totalH = 0;
+
+                // Integración numérica simple
+                for(let x = 0; x <= 1; x += 0.02) {
+                    const probD = gaussian(x, meanDiseased, stdDev);
+                    const probH = gaussian(x, meanHealthy, stdDev);
+                    totalD += probD;
+                    totalH += probH;
+                    if(x >= tau) { // Si supera el umbral, el modelo dice "Enferma"
+                        tpr += probD;
+                        fpr += probH;
+                    }
+                }
+                
+                tpr = tpr / totalD;
+                fpr = fpr / totalH;
+                
+                // Mapear a píxeles
+                const px = rocOffsetX + (fpr * rocSize);
+                const py = rocOffsetY - (tpr * rocSize);
+                rocPoints.push({x: px, y: py, fpr: fpr, tpr: tpr});
+            }
+
+            // Calcular AUC numéricamente usando la regla del trapecio
+            for (let i = 1; i < rocPoints.length; i++) {
+                const width = rocPoints[i].fpr - rocPoints[i-1].fpr;
+                const height = (rocPoints[i].tpr + rocPoints[i-1].tpr) / 2;
+                currentAUC += width * height;
+            }
+            
+            // Si la calidad es 0, forzamos 0.5 visualmente por errores de redondeo
+            if (quality === 0) currentAUC = 0.50;
+
+            // Actualizar Textos
+            const formattedAUC = currentAUC.toFixed(3);
+            aucValueText.innerText = `AUC actual: ${formattedAUC}`;
+            aucTextDynamic.innerText = formattedAUC;
+            aucTextDynamic2.innerText = `${(currentAUC * 100).toFixed(1)}%`;
+
+            // Rellenar EL ÁREA BAJO LA CURVA (AUC)
+            ctx.beginPath();
+            ctx.moveTo(rocOffsetX, rocOffsetY); // Origen (0,0)
+            rocPoints.forEach(p => ctx.lineTo(p.x, p.y));
+            ctx.lineTo(rocOffsetX + rocSize, rocOffsetY); // Abajo a la derecha (1,0)
+            ctx.fillStyle = 'rgba(59, 130, 246, 0.2)'; // Blue transparente
+            ctx.fill();
+
+            // Dibujar la línea de la Curva ROC
+            ctx.beginPath();
+            ctx.moveTo(rocPoints[0].x, rocPoints[0].y);
+            rocPoints.forEach(p => ctx.lineTo(p.x, p.y));
+            ctx.strokeStyle = '#2563eb'; // Blue 600
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            
+            // Titulos
+            ctx.fillStyle = '#1e293b';
+            ctx.font = 'bold 16px Inter';
+            ctx.fillText('1. Distribución de Puntajes', offsetX + 50, 40);
+            ctx.fillText('2. La Curva ROC y su Área (AUC)', rocOffsetX + 30, 40);
+        }
+
+        // Eventos
+        sliderQuality.addEventListener('input', drawScene);
+        
+        // Dibujar inicial
+        drawScene();
+
+    </script>
+</body>
+</html>
