@@ -1,4 +1,31 @@
-datos/
-modelos/
 .venv/
 .vscode/
+__pycache__/
+.ipynb_checkpoints/
+
+# ---------------------------------------------------------------------------
+# datos/: las imagenes (~3 GB) quedan fuera del repo; se copian aparte en cada maquina.
+# Al repo van solo los CSV livianos que definen etiquetas y particion.
+# ---------------------------------------------------------------------------
+datos/*
+!datos/splits/
+datos/splits/*
+!datos/splits/manifest_20pct.csv
+!datos/cambios 01 - no hojas/
+datos/cambios 01 - no hojas/*
+!datos/cambios 01 - no hojas/labels_filtrado.csv
+
+# ---------------------------------------------------------------------------
+# modelos/: solo lo liviano de la v2 para usarla sin reentrenar
+#  - checkpoints MobileNetV2 (~9 MB c/u): E1, E2 (candidatos a modelo A) y E5 (fine-tuning)
+#  - *_res.json: metricas + probabilidades de val/test/test_ext de TODOS los modelos
+#  - cache del TTA
+# Quedan fuera (copiar aparte si hacen falta): .pth de EfficientNet-B7 (E3/E4,
+# ~257 MB c/u), embeddings emb_*.npz (~57 MB) y artefactos v1 / smoke.
+# ---------------------------------------------------------------------------
+modelos/*
+!modelos/E1_v2.pth
+!modelos/E2_v2.pth
+!modelos/E5_v2.pth
+!modelos/*_v2_res.json
+!modelos/TTA_*_v2.json
