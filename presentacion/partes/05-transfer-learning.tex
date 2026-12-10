@@ -11,16 +11,16 @@
             {\large\bfseries\color{#1}#2}\par
             {\scriptsize\color{gris}#3\par}\vspace{4pt}
             \renewcommand{\arraystretch}{1.12}%
-            \begin{tabular}{@{}r@{\hspace{6pt}}l@{}}#4\end{tabular}\par\vspace{3pt}
+            \begin{tabular}{@{}l@{\hspace{5pt}}l@{}}#4\end{tabular}\par\vspace{3pt}
             {\scriptsize #5\par}};
         \draw[#1, line width=2.5pt] (t.north west) -- (t.north east);
     \end{tikzpicture}}
-\newcommand{\dato}[2]{{\large\bfseries\color{tinta}#1} & {\scriptsize #2} \\}
+\newcommand{\dato}[2]{{\normalsize\bfseries\color{tinta}#1} & {\scriptsize #2} \\}
 
 % ---------------------------------------------------------------------
 \begin{diapo}{4.1}{Modelos utilizados}
     \begin{columns}[T, totalwidth=\textwidth]
-        \column{0.32\textwidth}
+        \column{0.31\textwidth}
             \ficha{mv2}{MobileNetV2}{Google, 2018 · pensada para celulares}{%
                 \dato{2,2 M}{parámetros}
                 \dato{224 px}{imagen de entrada}
@@ -28,7 +28,7 @@
                 \dato{22 MB}{RAM pico, 1 imagen}
                 \dato{15--20 ms}{por imagen}}%
                 {Convoluciones separables en profundidad: muy pocas operaciones por imagen.}
-        \column{0.32\textwidth}
+        \column{0.31\textwidth}
             \ficha{b7}{EfficientNet-B7}{Google, 2019 · la más grande de su familia}{%
                 \dato{63,8 M}{parámetros}
                 \dato{600 px}{imagen de entrada}
@@ -36,12 +36,12 @@
                 \dato{466 MB}{RAM pico, 1 imagen}
                 \dato{74--83 ms}{por imagen}}%
                 {Escala a la vez profundidad, ancho y resolución. \dest{28 veces} más pesada y \dest{5 veces} más lenta.}
-        \column{0.32\textwidth}
+        \column{0.34\textwidth}
             \ficha{clas}{Clásicos}{RF · SVM · XGBoost · MLP sobre embeddings}{%
                 \dato{1.280}{atributos de entrada}
                 \dato{224 px}{imagen de entrada}
                 \dato{10--25 MB}{en disco, con MV2}
-                \dato{$\approx$ 22 MB}{RAM pico, 1 imagen}
+                \dato{$\approx$\,22 MB}{RAM pico, 1 imagen}
                 \dato{25--145 ms}{por imagen}}%
                 {El backbone congelado extrae el vector y un clasificador clásico decide. Random Forest es el más lento.}
     \end{columns}

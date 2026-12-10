@@ -7,7 +7,7 @@
         \column{0.47\textwidth}
             \footnotesize
             \begin{itemize}\setlength{\itemsep}{4pt}
-                \item \dest{Cassava Leaf Disease} (Kaggle, ediciones 2019 y 2020): fotos tomadas por \dest{agricultores de Uganda con el celular} y rotuladas por expertos (NaCRRI y Makerere AI Lab).
+                \item El dataset presenta similitudes con otros como \dest{Cassava Leaf Disease} (Kaggle, ediciones 2019 y 2020): fotos tomadas por \dest{agricultores de Uganda con el celular} y rotuladas por expertos.
                 \item \dest{26.337 imágenes JPG} en \dest{5 clases}: 4 enfermedades y planta sana.
                 \item Condiciones \dest{no controladas}: luz natural, fondos con tierra y otras plantas, distintos celulares.
                 \item 132 tamaños distintos; dominante \dest{800\,×\,600} (80,4\,\%).
@@ -17,11 +17,11 @@
             \centering
             \tarjeta{\begin{tikzpicture}[x=1cm, y=0.78cm]
                 \node[font=\small\bfseries, text=tinta, anchor=west] at (-1.2, 5.45) {Imágenes por clase};
-                \barra{4.6}{4.6}{ccmd}{CMD}{15.462}
-                \barra{3.7}{1.03}{ccbsd}{CBSD}{3.476}
-                \barra{2.8}{0.90}{ccgm}{CGM}{3.017}
-                \barra{1.9}{0.86}{csana}{Sana}{2.890}
-                \barra{1.0}{0.44}{ccbb}{CBB}{1.492}
+                \barra{4.6}{4.0}{ccmd}{CMD}{15.462 \textcolor{gris}{\mdseries(58,7\,\%)}}
+                \barra{3.7}{0.90}{ccbsd}{CBSD}{3.476 \textcolor{gris}{\mdseries(13,2\,\%)}}
+                \barra{2.8}{0.78}{ccgm}{CGM}{3.017 \textcolor{gris}{\mdseries(11,5\,\%)}}
+                \barra{1.9}{0.75}{csana}{Sana}{2.890 \textcolor{gris}{\mdseries(11,0\,\%)}}
+                \barra{1.0}{0.39}{ccbb}{CBB}{1.492 \textcolor{gris}{\mdseries(5,7\,\%)}}
                 \draw[gris] (0, 0.6) -- (0, 5.0);
                 \node[font=\tiny, text=gris, anchor=west] at (-1.2, 0.25) {2020: 81,2\,\% de las imágenes · 2019: 18,8\,\%};
                 \node at (5.9, 0) {};
@@ -39,7 +39,7 @@
 
 % ---------------------------------------------------------------------
 \begin{diapo}{3.2}{Cuántos datos hay y cómo vienen clasificados}
-    \begin{columns}[c, totalwidth=\textwidth]
+    \begin{columns}[T, totalwidth=\textwidth]
         \column{0.5\textwidth}
             \centering
             {\small\bfseries\color{tinta} labels.csv\par}\vspace{3pt}
@@ -55,9 +55,8 @@
             \end{tabla}\par\vspace{0.25cm}
             \raggedright\footnotesize
             \begin{itemize}\setlength{\itemsep}{3pt}
-                \item Una fila por imagen: \dest{nombre del archivo}, \dest{clase} (0 a 4) y \dest{fuente} (año de la competencia).
                 \item Sin nulos, sin duplicados (hash SHA-1) y sin archivos corruptos.
-                \item Las de 2019 llevan la clase \dest{en el nombre}: el \texttt{image\_id} nunca se usa como dato de entrada.
+                \item Las de 2019 llevan la clase \dest{en el nombre}
             \end{itemize}
         \column{0.47\textwidth}
             \centering
@@ -83,9 +82,9 @@
             {\scriptsize\color{gris}Algunas de las \textbf{33 imágenes ``no hoja''}: raíces cortadas, tubérculos, palos y una persona.\par}
             \vspace{0.1cm}\footnotesize
             \begin{itemize}\setlength{\itemsep}{2pt}
-                \item El modelo aprende de la \dest{hoja}: raíces y palos no aportan y meten ruido (32 de las 33 estaban rotuladas como CBSD).
+                \item El modelo aprende mayoritariamente de las \dest{hojas}
                 \item Se apartan \dest{33 imágenes (0,13\,\%)}: 25 automáticas y 8 revisadas a mano. Quedan \dest{26.304}.
-                \item Nada se borra del original: solo se copian a otra carpeta.
+
             \end{itemize}
         \column{0.51\textwidth}
             \centering
@@ -97,10 +96,10 @@
             \end{tabular}\par\vspace{0.1cm}
             \raggedright\scriptsize
             \begin{tblr}{colspec = {Q[l, 6.0cm] Q[r, 1.85cm]}, rowsep = 0.8pt, colsep = 2pt, hlines = {borde}, rows = {bg=white}}
-                \dest{1. Espacio HSV y máscara binaria} por umbral: H 30--110°, S $\geq$ 50, V $\geq$ 60 (incluye el amarillo, que es síntoma) & \nar{\% hoja $<$ 0,15} \\
-                \dest{2. Submuestreo} a 160\,×\,120 y verde cromático G $-$ máx(R, B) $>$ 4, robusto al brillo & \nar{$<$ 0,035} \\
-                \dest{3. Análisis por bloques}: celdas de 20\,×\,20 con más de 20\,\% de verde & \nar{$<$ 3 de 48} \\
+                \dest{1. Espacio HSV y máscara binaria} por umbral: H 30--110°, S $\geq$ 50, V $\geq$ 60  & \nar{\% hoja $<$ 0,15} \\
+                \dest{2. ¿Los píxeles tienen color de vegetación?} y verde cromático G $-$ máx(R, B) $>$ 4, robusto al brillo & \nar{$<$ 0,035} \\
+                \dest{3. ¿el verde está repartido?}: celdas de 20\,×\,20 con más de 20\,\% de verde & \nar{$<$ 3 de 48} \\
             \end{tblr}\par\vspace{2pt}
-            {\scriptsize Es ``no hoja'' solo si cumple \dest{las tres} a la vez (compuerta Y).\par}
+            {\scriptsize Es ``no hoja'' solo si cumple \dest{las tres} a la vez.\par}
     \end{columns}
 \end{diapo}
