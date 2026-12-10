@@ -1,0 +1,21 @@
+% LTeX: enabled=false
+% Índice: solo los títulos principales
+
+\gdef\numdiapo{}
+\begin{frame}{Contenidos}
+    \begin{columns}[c, totalwidth=\textwidth]
+        \column{0.62\textwidth}
+            \renewcommand{\arraystretch}{1.9}
+            \begin{tabular}{@{}r@{\hspace{0.35cm}}l@{}}
+                \indsec{1}{Problemática} \\
+                \indsec{2}{Contexto} \\
+                \indsec{3}{¿Qué datos tenemos?} \\
+                \indsec{4}{Transfer learning} \\
+                \indsec{5}{Conclusiones} \\
+                \indsec{6}{Mejoras futuras} \\
+            \end{tabular}
+        \column{0.36\textwidth}
+            \centering
+            \includegraphics[height=6.3cm]{mandioca_1.png}
+    \end{columns}
+\end{frame}

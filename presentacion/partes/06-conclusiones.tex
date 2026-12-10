@@ -1,0 +1,32 @@
+% LTeX: enabled=false
+% 5. Conclusiones y 6. Mejoras futuras
+
+\begin{diapo}{5}{Conclusiones}
+    \begin{columns}[c, totalwidth=\textwidth]
+        \column{0.44\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{celular_mandioca.pdf}
+        \column{0.54\textwidth}
+            \footnotesize
+            \begin{itemize}\setlength{\itemsep}{5pt}
+                \item \dest{MobileNetV2 con fine-tuning} es el mejor equilibrio: macro-F1 de 0,65, AUC de validación de 0,94, \dest{9 MB} y \dest{15 ms} por foto.
+                \item \dest{EfficientNet-B7 no paga su costo}: 28 veces más pesado y 5 veces más lento, sin mejores resultados.
+                \item Con el umbral $\tau$, \dest{9 de cada 10} plantas enfermas no pasan como sanas (96,7\,\% en el test extendido); el precio son falsas alarmas en las sanas.
+                \item Los errores más frecuentes son entre \dest{enfermedades con síntomas parecidos} (CMD y CGM), no entre sana y enferma.
+                \item El modelo aprendió con fotos de \dest{Uganda}: para usarlo en Misiones hay que validarlo con fotos y enfermedades locales.
+            \end{itemize}
+    \end{columns}
+\end{diapo}
+
+\begin{diapo}{6}{Mejoras futuras}
+    \begin{columns}[c, totalwidth=\textwidth]
+        \column{0.5\textwidth}
+            \centering
+            \includegraphics[height=7.3cm]{mandioca_1.png}
+        \column{0.48\textwidth}
+            % Listado pendiente: completar más adelante
+            % \begin{itemize}
+            %     \item ...
+            % \end{itemize}
+    \end{columns}
+\end{diapo}

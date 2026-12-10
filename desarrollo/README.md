@@ -1,5 +1,8 @@
 # Final IC — Clasificación de enfermedades de mandioca
 
+Todo el desarrollo (notebooks, `datos/`, `modelos/`, `reportes/`) vive en esta carpeta `desarrollo/` del repo;
+las rutas de este README son relativas a ella.
+
 Notebooks principales:
 
 | Notebook | Qué hace | Necesita el dataset |
@@ -33,11 +36,11 @@ El repo trae lo liviano (~30 MB) para usar los modelos v2 **sin reentrenar**:
 
 ## 2. Dónde va el dataset
 
-Las rutas se resuelven solas desde la raíz del repo, que es la carpeta que contiene `modelos/` y `datos/`.
+Las rutas se resuelven solas desde la raíz del proyecto, que es la carpeta que contiene `modelos/` y `datos/` (`desarrollo/`).
 El dataset tiene que quedar así:
 
 ```
-final_inteligencia/
+final_inteligencia/desarrollo/
 └── datos/
     ├── dataset original/                 ← mandioca.zip descomprimido acá (lo usa 01_EDA)
     │   ├── labels.csv
@@ -62,7 +65,7 @@ Tres formas de armarlo en otra máquina, de más simple a más completa:
    regenera `imagenes filtradas/`, `outliers/` y los CSV. Tarda: hashea y analiza las 26.337 imágenes.
 
 Script para la opción 1 (o para copiar solo el subset del 20 % que usa el 02, cambiando los splits). Se corre desde
-la raíz del repo, en la máquina que tiene el dataset:
+`desarrollo/`, en la máquina que tiene el dataset:
 
 ```python
 import pandas as pd, shutil
@@ -80,10 +83,11 @@ En Colab u otra ubicación, apuntá a la raíz con la variable de entorno `MANDI
 
 ```bash
 git clone https://github.com/FabricioWlodeck/Final_IC415_Inteligencia_Computacional.git
+cd Final_IC415_Inteligencia_Computacional/desarrollo
 pip install -r requirements.txt
 ```
 
-Después copiá el dataset según la sección 2 y abrí los notebooks desde la raíz del repo.
+Después copiá el dataset según la sección 2 y abrí los notebooks desde `desarrollo/`.
 
 ## 4. Qué se cambió para poder trabajar sin reentrenar
 

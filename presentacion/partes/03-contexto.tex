@@ -1,0 +1,63 @@
+% LTeX: enabled=false
+% 2. Contexto
+% Fuente de la información: presentacion/investigacion_patologias.md (con referencias)
+
+% ---------------------------------------------------------------------
+\begin{diapo}{2.1}{La planta y las enfermedades que la amenazan}
+    \begin{columns}[c, totalwidth=\textwidth]
+        \column{0.19\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{mandioca_3.png}
+        \column{0.38\textwidth}
+            \small
+            \begin{itemize}\setlength{\itemsep}{5pt}
+                \item \dest{Arbusto perenne} de la familia de las euforbiáceas, de origen sudamericano.
+                \item Se cultiva por su \dest{raíz}, rica en almidón: alimenta a cientos de millones de personas en África, Asia y América.
+                \item Se planta con \dest{estacas} del tallo: si la planta madre está enferma, la enfermedad \dest{viaja con la estaca}.
+                \item Los síntomas que se pueden fotografiar están en la \dest{hoja}.
+            \end{itemize}
+        \column{0.41\textwidth}
+            {\small\bfseries\color{tinta} 4 enfermedades, 3 tipos de agente\par}\vspace{4pt}
+            \tarjetacolor{\linewidth}{ccbb}{Bacteria}{\dest{CBB}, bacteriosis: \emph{Xanthomonas phaseoli} pv.~\emph{manihotis}.}\par\vspace{3pt}
+            \tarjetacolor{\linewidth}{ccmd}{Virus, por mosca blanca}{\dest{CMD}, mosaico (begomovirus) y \dest{CBSD}, estría marrón (ipomovirus).}\par\vspace{3pt}
+            \tarjetacolor{\linewidth}{ccgm}{Ácaro}{\dest{CGM}: en el dataset es el daño del \dest{ácaro verde} \emph{Mononychellus tanajoa} (\emph{green mite}), no un virus.}
+    \end{columns}
+\end{diapo}
+
+% ---------------------------------------------------------------------
+% Fila de una característica en la tabla de 4 columnas
+\begin{diapo}{2.2}{Las cuatro patologías analizadas}
+    \centering\scriptsize
+    \begin{tblr}{colspec = {Q[l, 1.75cm] Q[c, 3.15cm] Q[c, 3.15cm] Q[c, 3.15cm] Q[c, 3.15cm]},
+                 rowsep = 1.2pt, colsep = 3pt, hlines = {borde}, rows = {bg=white},
+                 column{1} = {font=\bfseries, fg=tinta, bg=crema},
+                 row{1} = {font=\footnotesize\bfseries, fg=white}, row{2} = {bg=crema},
+                 cell{1}{1} = {bg=crema}, cell{2}{1} = {bg=crema},
+                 cell{1}{2} = {bg=ccbb}, cell{1}{3} = {bg=ccbsd}, cell{1}{4} = {bg=ccgm}, cell{1}{5} = {bg=ccmd}}
+        & CBB · bacteriosis & CBSD · estría marrón & CGM · ácaro verde & CMD · mosaico \\
+        & \includegraphics[width=2.3cm, height=1.45cm]{ejemplo_cbb.png}
+        & \includegraphics[width=2.3cm, height=1.45cm]{ejemplo_cbsd.png}
+        & \includegraphics[width=2.3cm, height=1.45cm]{ejemplo_cgm.png}
+        & \includegraphics[width=2.3cm, height=1.45cm]{ejemplo_cmd.png} \\
+        Fuente & Bacteria (\emph{Xanthomonas}) & Virus (ipomovirus) & Ácaro (\emph{M.~tanajoa}) & Virus (begomovirus) \\
+        Contagio & Estacas, lluvia y herramientas & Mosca blanca y estacas & Viento y estacas & Mosca blanca y estacas \\
+        Región & Pantropical: América, África, Asia & África oriental y central & Sudamérica y África tropical & África, India y sudeste asiático \\
+        Gravedad & \veredicto{naranja}{Alta} \newline hasta 80\,\% con lluvias & \veredicto{rojo}{Muy alta} \newline pudre la raíz & \veredicto{ccgm}{Moderada} \newline defolia la planta & \veredicto{rojo}{Muy alta} \newline la más extendida \\
+        ¿En Misiones? & \veredicto{naranja}{Probable} \newline registrada en Argentina & \veredicto{verde}{No} \newline solo en África & \veredicto{gris}{No confirmado} \newline sí en Paraguay & \veredicto{verde}{No} \newline sin vector adaptado \\
+    \end{tblr}\par\vspace{0.15cm}
+    \raggedright\scriptsize
+    En Misiones sí está el \dest{mosaico común} (CsCMV, un potexvirus sin insecto vector, que viaja en las estacas): \dest{no es el CMD africano} del dataset, aunque la hoja se vea parecida.
+\end{diapo}
+
+% ---------------------------------------------------------------------
+\begin{diapo}{2.3}{¿Dónde están?}
+    \centering
+    \includegraphics[height=6.1cm]{mapa_patologias.png}\par\vspace{0.05cm}
+    \raggedright\scriptsize
+    \begin{columns}[T, totalwidth=\textwidth]
+        \column{0.49\textwidth}
+            \dest{CBSD y CMD no cruzaron a América}: las moscas blancas de acá (MEAM1, MED) colonizan mal la mandioca, y los linajes adaptados a ella solo existen en África.
+        \column{0.49\textwidth}
+            \dest{CBB} figura en Argentina (EPPO) y hubo brotes en Itapúa (Paraguay); el \dest{ácaro verde} está en Paraguay y Brasil, sin registro confirmado acá. {\color{gris}Fuentes: EPPO, CABI y literatura.}
+    \end{columns}
+\end{diapo}

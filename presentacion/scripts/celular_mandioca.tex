@@ -1,0 +1,88 @@
+% LTeX: enabled=false
+% Ilustración minimalista: un celular sacándole una foto a una planta de mandioca.
+% Se compila aparte (pdflatex celular_mandioca.tex) y el PDF se copia a img/.
+\documentclass[tikz, border=4pt]{standalone}
+\usetikzlibrary{calc}
+
+\definecolor{noche}{HTML}{1B2433}
+\definecolor{tinta}{HTML}{1E2A3A}
+\definecolor{naranja}{HTML}{D2642A}
+\definecolor{hoja}{HTML}{2F8F46}
+\definecolor{hojaclara}{HTML}{5DB36F}
+\definecolor{tallo}{HTML}{8A6A4F}
+\definecolor{raiz}{HTML}{B8693F}
+\definecolor{suelo}{HTML}{E2DCD0}
+\definecolor{gris}{HTML}{8A8F98}
+
+% Hoja palmeada de mandioca: #1 color, 7 lóbulos lanceolados alrededor del pecíolo
+\newcommand{\hojamandioca}[2][hoja]{%
+    \begin{scope}[#2]
+        \foreach \a/\l in {-75/0.55, -45/0.8, -20/1.0, 0/1.1, 20/1.0, 45/0.8, 75/0.55}{
+            \fill[#1, rotate=\a] (0, 0) .. controls (0.16*\l, 0.35*\l) and (0.1*\l, 0.85*\l) .. (0, \l)
+                .. controls (-0.1*\l, 0.85*\l) and (-0.16*\l, 0.35*\l) .. (0, 0);
+        }
+    \end{scope}}
+
+\begin{document}
+\begin{tikzpicture}[line cap=round, line join=round]
+    % ---------------- suelo ----------------
+    \fill[suelo] (-3.2, -0.12) rectangle (3.0, 0.0);
+
+    % ---------------- planta ----------------
+    \begin{scope}[xshift=-1.25cm]
+        % raíces
+        \foreach \a/\l in {-150/0.9, -120/1.05, -90/0.95, -60/1.05, -30/0.9}{
+            \fill[raiz!85!white, rotate=\a] (0, -0.02) .. controls (0.3*\l, 0.12) and (0.75*\l, 0.06) .. (\l, 0)
+                .. controls (0.75*\l, -0.06) and (0.3*\l, -0.12) .. (0, 0.02) -- cycle;
+        }
+        % tallo
+        \draw[tallo, line width=2.2pt] (0, 0) .. controls (0.05, 1.2) and (-0.05, 2.2) .. (0, 3.0);
+        % pecíolos y hojas
+        \foreach \x/\y/\px/\py/\r/\c in {
+                0.0/3.0/0.0/3.0/0/hoja,
+                -0.15/2.6/-0.85/3.05/35/hojaclara,
+                0.15/2.6/0.85/3.0/-35/hojaclara,
+                -0.1/2.1/-1.0/2.3/60/hoja,
+                0.1/2.0/1.0/2.15/-60/hoja,
+                0.0/1.6/-0.75/1.55/80/hojaclara,
+                0.0/1.5/0.75/1.45/-80/hojaclara}{
+            \draw[tallo!70!hoja, line width=0.7pt] (\x, \y) -- (\px, \py);
+            \hojamandioca[\c]{shift={(\px, \py)}, rotate=\r, scale=0.62}
+        }
+    \end{scope}
+
+    % ---------------- celular ----------------
+    \begin{scope}[xshift=1.85cm, yshift=1.95cm, rotate=-8]
+        % cuerpo
+        \fill[noche] (-0.85, -1.55) rectangle (0.85, 1.55);
+        \fill[noche, rounded corners=7pt] (-0.9, -1.62) rectangle (0.9, 1.62);
+        % pantalla
+        \fill[white, rounded corners=3pt] (-0.76, -1.36) rectangle (0.76, 1.36);
+        % lo que se ve en la pantalla: la planta encuadrada
+        \begin{scope}
+            \clip[rounded corners=3pt] (-0.76, -1.36) rectangle (0.76, 1.36);
+            \fill[suelo] (-0.76, -1.36) rectangle (0.76, -0.95);
+            \draw[tallo, line width=1.3pt] (0, -0.95) -- (0, 0.25);
+            \hojamandioca[hoja]{shift={(0, 0.25)}, scale=0.55}
+            \hojamandioca[hojaclara]{shift={(-0.12, -0.25)}, rotate=50, scale=0.42}
+            \hojamandioca[hojaclara]{shift={(0.12, -0.3)}, rotate=-50, scale=0.42}
+        \end{scope}
+        % marco de enfoque
+        \foreach \sx/\sy in {1/1, -1/1, 1/-1, -1/-1}{
+            \draw[naranja, line width=1.1pt] (0.48*\sx, 0.62*\sy) -- (0.48*\sx, 0.42*\sy);
+            \draw[naranja, line width=1.1pt] (0.48*\sx, 0.62*\sy) -- (0.3*\sx, 0.62*\sy);
+        }
+        % etiqueta del diagnóstico
+        \fill[naranja, rounded corners=2pt] (-0.62, -1.27) rectangle (0.62, -1.0);
+        \node[white, font=\sffamily\bfseries\tiny] at (0, -1.135) {CMD 92\,\%};
+        % detalles del celular
+        \fill[gris] (-0.18, 1.47) rectangle (0.18, 1.5);
+        \fill[white] (0, -1.49) circle (0.045);
+    \end{scope}
+
+    % rayitos de la foto (del celular hacia la planta)
+    \foreach \dy in {-0.35, 0, 0.35}{
+        \draw[naranja!70, line width=0.8pt, dash pattern=on 2pt off 2.5pt] (0.85, 2.15+\dy*0.6) -- (0.25, 2.3+\dy);
+    }
+\end{tikzpicture}
+\end{document}

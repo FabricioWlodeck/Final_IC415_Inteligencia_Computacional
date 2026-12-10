@@ -1,0 +1,21 @@
+% LTeX: enabled=false
+% 1. Problemática: pantalla dividida en dos, texto a la izquierda e ilustración a la derecha
+
+\begin{diapo}{1}{Problemática}
+    \begin{columns}[c, totalwidth=\textwidth]
+        \column{0.56\textwidth}
+            \small
+            \begin{itemize}\setlength{\itemsep}{4pt}
+                \item La \dest{mandioca} (\emph{Manihot esculenta}) es un cultivo clave del NEA: \dest{Misiones concentra el 84,7\,\%} de las casi 30 mil hectáreas del país.
+                \item Sus enfermedades pueden causar \dest{pérdidas de hasta el 60\,\%} del rendimiento.
+                \item Reconocerlas requiere \dest{experiencia}, y suelen detectarse cuando ya se \dest{propagaron} por el lote.
+                \item El productor sí tiene \dest{un celular}: ¿puede una red \nar{liviana} decir, con una foto de la hoja, si la planta está sana o qué enfermedad tiene?
+            \end{itemize}
+            \vspace{0.1cm}
+            {\setlength{\fboxsep}{5pt}\colorbox{white}{\parbox{0.94\linewidth}{\footnotesize
+                \nar{Prioridad:} no decir ``sana'' a una planta enferma. Un falso negativo deja crecer el foco; un falso positivo solo cuesta una revisión de más.}}}
+        \column{0.42\textwidth}
+            \centering
+            \includegraphics[height=6.9cm]{mandioca_2.png}
+    \end{columns}
+\end{diapo}
