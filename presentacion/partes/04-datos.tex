@@ -91,15 +91,15 @@
             \setlength{\tabcolsep}{1.5pt}
             \begin{tabular}{ccc}
                 {\tiny\bfseries\color{tinta} Original (160\,×\,120)} & {\tiny\bfseries\color{tinta} Máscara HSV} & {\tiny\bfseries\color{tinta} Grilla de celdas} \\
-                \includegraphics[width=2.2cm]{filtro_hoja_orig.png} & \includegraphics[width=2.2cm]{filtro_hoja_hsv.png} & \includegraphics[width=2.2cm]{filtro_hoja_celdas.png} \\
-                \includegraphics[width=2.2cm]{filtro_raiz_orig.png} & \includegraphics[width=2.2cm]{filtro_raiz_hsv.png} & \includegraphics[width=2.2cm]{filtro_raiz_celdas.png} \\
+                \includegraphics[width=2.0cm]{filtro_hoja_orig.png} & \includegraphics[width=2.0cm]{filtro_hoja_hsv.png} & \includegraphics[width=2.0cm]{filtro_hoja_celdas.png} \\
+                \includegraphics[width=2.0cm]{filtro_raiz_orig.png} & \includegraphics[width=2.0cm]{filtro_raiz_hsv.png} & \includegraphics[width=2.0cm]{filtro_raiz_celdas.png} \\
             \end{tabular}\par\vspace{0.1cm}
             \raggedright\scriptsize
-            \begin{tblr}{colspec = {Q[l, 6.0cm] Q[r, 1.85cm]}, rowsep = 0.8pt, colsep = 2pt, hlines = {borde}, rows = {bg=white}}
-                \dest{1. Espacio HSV y máscara binaria} por umbral: H 30--110°, S $\geq$ 50, V $\geq$ 60  & \nar{\% hoja $<$ 0,15} \\
-                \dest{2. ¿Los píxeles tienen color de vegetación?} y verde cromático G $-$ máx(R, B) $>$ 4, robusto al brillo & \nar{$<$ 0,035} \\
-                \dest{3. ¿el verde está repartido?}: celdas de 20\,×\,20 con más de 20\,\% de verde & \nar{$<$ 3 de 48} \\
+            \begin{tblr}{colspec = {Q[l, m, 5.9cm] Q[c, m, 1.95cm]}, rowsep = 1.2pt, colsep = 3pt, hlines = {borde}, rows = {bg=white}}
+                {\dest{1. Espacio HSV y máscara binaria}\\ Por umbral: H 30--110°, S $\geq$ 50, V $\geq$ 60} & \nar{\% hoja $<$ 0,15} \\
+                {\dest{2. ¿Los píxeles tienen color de vegetación?}\\ Verde cromático G $-$ máx(R, B) $>$ 4, robusto al brillo} & \nar{$<$ 0,035} \\
+                {\dest{3. ¿El verde está repartido?}\\ Celdas de 20\,×\,20 con más de 20\,\% de verde} & \nar{$<$ 3 de 48} \\
             \end{tblr}\par\vspace{2pt}
-            {\scriptsize Es ``no hoja'' solo si cumple \dest{las tres} a la vez.\par}
+            {\scriptsize Es ``no hoja'' si no cumple cualquiera de las tres.\par}
     \end{columns}
 \end{diapo}

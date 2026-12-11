@@ -61,7 +61,7 @@
 % Pie
 \setbeamertemplate{footline}{%
     \leavevmode\hbox to \paperwidth{\hspace*{0.45cm}{\tiny\color{gris}Trabajo Final · Inteligencia Computacional 2026}\hfill
-        {\tiny\color{gris}\insertframenumber}\hspace*{0.45cm}}\vspace*{0.12cm}}
+        {\tiny\color{gris}\insertframenumber/\inserttotalframenumber}\hspace*{0.45cm}}\vspace*{0.12cm}}
 
 % Número de la diapositiva (1, 2.1, 2.2...). Lo fija el entorno diapo
 \gdef\numdiapo{}
@@ -82,6 +82,7 @@
 \newcommand{\dest}[1]{\textcolor{tinta}{\bfseries #1}} % dato destacado
 \newcommand{\nar}[1]{\textcolor{naranja}{\bfseries #1}} % acento naranja
 \newcommand{\fuente}[1]{{\par\vfill\raggedleft\tiny\color{gris}#1\par}}
+\newcommand{\fuentecentrada}[1]{{\par\vfill\centering\tiny\color{gris}#1\par}}
 
 % Tarjeta blanca para figuras
 \newcommand{\tarjeta}[1]{{\setlength{\fboxsep}{2pt}\fcolorbox{borde}{white}{#1}}}
@@ -99,7 +100,7 @@
 \newcommand{\tarjetacolor}[4]{%
     \begin{tikzpicture}[baseline=(t.north)]
         \node[fill=white, draw=borde, text width=#1-12pt, inner sep=6pt, align=left, anchor=north west] (t)
-            {{\small\bfseries\color{tinta}#3}\par\vspace{2pt}{\scriptsize #4}};
+            {\hyphenpenalty=10000 {\small\bfseries\color{tinta}#3}\par\vspace{2pt}{\scriptsize #4\par}};
         \draw[#2, line width=2pt] (t.north west) -- (t.north east);
     \end{tikzpicture}}
 
@@ -160,6 +161,6 @@
 \begin{frame}[plain]
     \centering\vfill
     {\fontsize{40}{44}\selectfont\bfseries\color{white}¡Muchas gracias!\par}\vspace{0.3cm}
-    {\large\color{gris}\inserttitle\par}\vfill
+    \begin{tikzpicture}\clip[rounded corners=10pt] (0,0) rectangle (3.6,3.6);\node[anchor=south west, inner sep=0] at (0,0) {\includegraphics[width=3.6cm]{mandioca_frita.png}};\end{tikzpicture}\par\vfill
     \includegraphics[height=0.9cm]{logo_unam_blanco.png}\hspace{0.4cm}\includegraphics[height=0.9cm]{logo_fi_unam_blanco.png}\par\vspace{0.3cm}
 \end{frame}}}

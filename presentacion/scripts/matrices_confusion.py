@@ -71,7 +71,7 @@ def tikz(m, titulo):
             txt = "white" if tono > 55 else "tinta"
             L.append(rf"\fill[{col}!{tono}!white] ({j},{y}) rectangle ++(1,1);")
             L.append(rf"\node[font=\scriptsize\bfseries, text={txt}] at ({j}+0.5,{y}+0.5) {{{m[i, j]}}};")
-    L.append(r"\draw[borde] (0,0) grid (5,5);")
+    L.append(r"\draw[borde, step=1] (0,0) grid (5,5);")
     for k, c in enumerate(CLASES):
         L.append(rf"\node[font=\tiny, anchor=east] at (0,{4 - k}+0.5) {{{c}}};")
         L.append(rf"\node[font=\tiny, rotate=0] at ({k}+0.5,-0.3) {{{c}}};")

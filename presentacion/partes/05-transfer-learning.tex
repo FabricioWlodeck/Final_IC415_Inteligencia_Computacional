@@ -8,65 +8,88 @@
 \newcommand{\ficha}[5]{%
     \begin{tikzpicture}[baseline=(t.north)]
         \node[fill=white, draw=borde, text width=\linewidth-12pt, inner sep=6pt, align=left, anchor=north west] (t) {%
-            {\large\bfseries\color{#1}#2}\par
+            \hyphenpenalty=10000\exhyphenpenalty=10000 {\large\bfseries\color{#1}#2}\par
             {\scriptsize\color{gris}#3\par}\vspace{4pt}
             \renewcommand{\arraystretch}{1.12}%
             \begin{tabular}{@{}l@{\hspace{5pt}}l@{}}#4\end{tabular}\par\vspace{3pt}
             {\scriptsize #5\par}};
         \draw[#1, line width=2.5pt] (t.north west) -- (t.north east);
     \end{tikzpicture}}
+\newcommand{\clasico}[1]{\multicolumn{2}{@{}l@{}}{\textcolor{clas}{\textbullet}\ {\normalsize\bfseries\color{tinta}#1}} \\}
 \newcommand{\dato}[2]{{\normalsize\bfseries\color{tinta}#1} & {\scriptsize #2} \\}
+
+% Explicabilidad con LIME (imágenes de img/explicabilidad/, generadas por desarrollo/04_explicabilidad_casos_E1_E5.ipynb)
+\newlength{\ladoexp}\setlength{\ladoexp}{2.05cm}
+% #1 x, #2 y (borde superior), #3 archivo
+\newcommand{\fotoexp}[3]{\node[inner sep=0pt, draw=borde, line width=0.4pt, anchor=north] at (#1,#2) {\includegraphics[width=\ladoexp]{explicabilidad/#3}};}
+% Columna de un caso del modelo elegido (E1): #1 x, #2 archivo base, #3 color, #4 etiqueta, #5 real -> predicho
+\newcommand{\casoexp}[5]{%
+    \node[fill=#3, text=white, font=\tiny\bfseries, minimum width=\ladoexp, inner sep=2pt, anchor=south] at (#1, 0.36) {#4};
+    \node[font=\tiny, text=texto, anchor=south, inner sep=1pt] at (#1, 0.04) {#5};
+    \fotoexp{#1}{0}{#2_original}\fotoexp{#1}{-\ladoexp-0.1cm}{#2_E1_lime}}
+% Caso antes/después del fine-tuning (una fila): #1 y, #2 archivo base, #3 título, #4 color E1, #5 decisión E1,
+% #6 color E5, #7 decisión E5, #8 texto a la derecha
+\newcommand{\casoft}[8]{%
+    \node[font=\footnotesize\bfseries, text=tinta, anchor=south west, inner sep=0pt] at (-1.075, #1+0.62) {#3};
+    \node[font=\tiny\bfseries, text=gris, anchor=south] at (0, #1+0.06) {Foto};
+    \node[font=\tiny, anchor=south, inner sep=1pt] at (2.3, #1+0.04) [align=center] {LIME de \textbf{E1} (antes)\\ $\to$ \textcolor{#4}{\bfseries #5}};
+    \node[font=\tiny, anchor=south, inner sep=1pt] at (4.6, #1+0.04) [align=center] {LIME de \textbf{E5} (después)\\ $\to$ \textcolor{#6}{\bfseries #7}};
+    \fotoexp{0}{#1}{#2_original}\fotoexp{2.3}{#1}{#2_E1_lime}\fotoexp{4.6}{#1}{#2_E5_lime}
+    \node[anchor=north west, font=\footnotesize, text=texto, text width=6.1cm, align=left, execute at begin node={\hyphenpenalty 10000\relax}] at (5.95, #1-0.05) {#8};}
 
 % ---------------------------------------------------------------------
 \begin{diapo}{4.1}{Modelos utilizados}
     \begin{columns}[T, totalwidth=\textwidth]
-        \column{0.31\textwidth}
+        \column{0.33\textwidth}
             \ficha{mv2}{MobileNetV2}{Google, 2018 · pensada para celulares}{%
                 \dato{2,2 M}{parámetros}
                 \dato{224 px}{imagen de entrada}
                 \dato{9,1 MB}{en disco (.pth)}
                 \dato{22 MB}{RAM pico, 1 imagen}
-                \dato{15--20 ms}{por imagen}}%
-                {Convoluciones separables en profundidad: muy pocas operaciones por imagen.}
-        \column{0.31\textwidth}
+                \dato{15--20 ms}{por imagen}}{}%
+        \column{0.33\textwidth}
             \ficha{b7}{EfficientNet-B7}{Google, 2019 · la más grande de su familia}{%
                 \dato{63,8 M}{parámetros}
                 \dato{600 px}{imagen de entrada}
                 \dato{256,7 MB}{en disco (.pth)}
                 \dato{466 MB}{RAM pico, 1 imagen}
                 \dato{74--83 ms}{por imagen}}%
-                {Escala a la vez profundidad, ancho y resolución. \dest{28 veces} más pesada y \dest{5 veces} más lenta.}
-        \column{0.34\textwidth}
-            \ficha{clas}{Clásicos}{RF · SVM · XGBoost · MLP sobre embeddings}{%
-                \dato{1.280}{atributos de entrada}
-                \dato{224 px}{imagen de entrada}
-                \dato{10--25 MB}{en disco, con MV2}
-                \dato{$\approx$\,22 MB}{RAM pico, 1 imagen}
-                \dato{25--145 ms}{por imagen}}%
-                {El backbone congelado extrae el vector y un clasificador clásico decide. Random Forest es el más lento.}
+                {En comparación \dest{28 veces} más pesada y \dest{5 veces} más lenta.}
+        \column{0.30\textwidth}
+            \ficha{clas}{Modelos de ML\\clásicos}{Sobre los embeddings de la CNN}{%
+                \clasico{Random Forest}
+                \clasico{SVM}
+                \clasico{XGBoost}}{}
     \end{columns}
     \fuente{Latencia y memoria medidas con batch = 1 en la GPU de entrenamiento (GTX 1660 SUPER).}
 \end{diapo}
 
 % ---------------------------------------------------------------------
-\begin{diapo}{4.2}{¿Cuántos datos se utilizaron?}
+% Figura rehecha con los datos de Tan y Le (2019), fig. 1: scripts/grafico_imagenet.py
+\begin{diapo}{4.2}{Tamaño contra exactitud en ImageNet}
+    \centering\vspace*{0.1cm}
+    \input{figuras/imagenet_params.tex}
+    \fuentecentrada{Datos: Tan y Le (2019), \emph{EfficientNet: Rethinking Model Scaling for CNNs}, ICML, fig.~1; MobileNetV2: Sandler et al.\ (2018), CVPR.\\
+    Visto en \href{https://www.youtube.com/watch?v=dpA1ypY-zVg}{\color{azul}\underline{``Cassava Disease Classification: Helping farmers identify diseased plants''}}, George Nezire (YouTube).}
+\end{diapo}
+
+% ---------------------------------------------------------------------
+\begin{diapo}{4.3}{¿Cuántos datos se utilizaron?}
     \centering
     \begin{tikzpicture}[
             caja/.style={draw=borde, fill=white, align=center, font=\footnotesize, inner sep=5pt, minimum height=1.05cm},
             flecha/.style={-{Stealth[length=2mm]}, gris, thick}]
-        \node[caja, text width=2.6cm] (filt) {\dest{26.304}\\ imágenes filtradas};
-        \node[caja, text width=3.3cm, right=0.6cm of filt] (sub) {\dest{5.260} (20\,\%)\\ estratificado por\\ clase y fuente\\ semilla 42};
-        \node[caja, text width=3.1cm, right=0.9cm of sub, yshift=1.35cm, draw=verde, line width=1pt] (tr) {\dest{3.366}\enspace entrenamiento\\ {\scriptsize\color{verde} ajusta los pesos}};
-        \node[caja, text width=3.1cm, right=0.9cm of sub, draw=azul, line width=1pt] (va) {\dest{842}\enspace validación\\ {\scriptsize\color{azul} elige la época y $\tau$}};
-        \node[caja, text width=3.1cm, right=0.9cm of sub, yshift=-1.35cm] (tp) {\dest{1.052}\\ reserva de test};
-        \node[caja, text width=2.5cm, right=0.6cm of tp, yshift=0.62cm, draw=naranja, line width=1pt] (te) {\dest{300} test\\ balanceado (60/clase)};
-        \node[caja, text width=2.5cm, right=0.6cm of tp, yshift=-0.62cm] (tx) {\dest{752} test\\ extendido};
+        \node[caja, text width=2.3cm] (filt) {\dest{26.304}\\ imágenes filtradas};
+        \node[caja, text width=3.3cm, right=0.55cm of filt] (sub) {\dest{5.260} (20\,\%)\\ misma proporción por\\ clase y };
+        \node[caja, text width=2.2cm, right=1.1cm of sub, yshift=0.75cm, line width=1pt] (ent) {\dest{4.208}\\ para entrenar};
+        \node[caja, text width=2.2cm, right=1.1cm of sub, yshift=-1.25cm, draw=naranja, line width=1pt] (tp) {\dest{1.052}\\ test};
+        \node[caja, text width=3.1cm, right=1.15cm of ent, yshift=0.68cm, draw=verde, line width=1pt] (tr) {\dest{3.366}\enspace entrenamiento\\ {\scriptsize\color{verde} ajusta los pesos}};
+        \node[caja, text width=3.1cm, right=1.15cm of ent, yshift=-0.68cm, draw=azul, line width=1pt] (va) {\dest{842}\enspace validación\\ {\scriptsize\color{azul} elige la época y $\tau$}};
         \draw[flecha] (filt) -- (sub);
-        \draw[flecha] (sub.east) -- ++(0.35, 0) |- (tr.west);
-        \draw[flecha] (sub.east) -- (va.west);
-        \draw[flecha] (sub.east) -- ++(0.35, 0) |- (tp.west);
-        \draw[flecha] (tp.east) -- ++(0.25, 0) |- (te.west);
-        \draw[flecha] (tp.east) -- ++(0.25, 0) |- (tx.west);
+        \draw[flecha] (sub.east) -- ++(0.3, 0) |- node[pos=0.78, above=-1pt, font=\scriptsize\bfseries, text=tinta] {80\,\%} (ent.west);
+        \draw[flecha] (sub.east) -- ++(0.3, 0) |- node[pos=0.78, above=-1pt, font=\scriptsize\bfseries, text=naranja] {20\,\%} (tp.west);
+        \draw[flecha] (ent.east) -- ++(0.3, 0) |- node[pos=0.78, above=-1pt, font=\scriptsize\bfseries, text=verde] {80\,\%} (tr.west);
+        \draw[flecha] (ent.east) -- ++(0.3, 0) |- node[pos=0.78, above=-1pt, font=\scriptsize\bfseries, text=azul] {20\,\%} (va.west);
         \node[font=\scriptsize, text=gris, below=0.05cm of filt, text width=2.6cm, align=center] {el 80\,\% restante no se usa (costo de B7)};
     \end{tikzpicture}\par\vspace{0.3cm}
     \small
@@ -75,137 +98,267 @@
         Imágenes & 191 & 440 & 387 & 1.979 & 369 \\
         Peso en la pérdida & 3,52 & 1,53 & 1,74 & 0,34 & 1,09 \\
     \end{tabla}\par\vspace{0.12cm}
-    {\scriptsize Peso de clase $w_c = n / (5\, n_c)$, calculado solo con entrenamiento; el de la clase sana se atenúa (× 0,6) para no premiar el ``sana''.\par}
+    {\scriptsize Peso de clase $w_c = n / (5\, n_c)$, calculado solo con entrenamiento.\par}
 \end{diapo}
 
 % ---------------------------------------------------------------------
-\begin{diapo}{4.3}{¿Cómo se entrenó?}
+\begin{diapo}{4.4}{Modelos y condiciones analizadas}
+    \vfill
+    \noindent\begin{minipage}[t]{0.61\textwidth}
+            \centering\footnotesize
+            {\small\bfseries\color{tinta}\strut Configuraciones\par}\vspace{3pt}
+            \begin{tabla}{colspec = {Q[c, 0.9cm] Q[l, 2.55cm] Q[l, 3.3cm] Q[c, 1.25cm]}, rowsep = 2pt, colsep = 4pt}
+                ID & Backbone & Estrategia & Aumento \\
+                E1 & MobileNetV2 & solo la cabeza & no \\
+                E2 & MobileNetV2 & solo la cabeza & sí \\
+                E3 & EfficientNet-B7 & solo la cabeza & no \\
+                E4 & EfficientNet-B7 & solo la cabeza & sí \\
+                E5 & MobileNetV2 & fine-tuning a partir de E1 & sí \\
+                E6--E8 & MobileNetV2 y B7 & RF, SVM y XGBoost sobre embeddings & no \\
+            \end{tabla}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.37\textwidth}
+            \centering\footnotesize
+            {\small\bfseries\color{tinta}\strut Aumento de datos\par}\vspace{3pt}
+            \begin{tabla}{colspec = {Q[l, 1.45cm] Q[l, 3.0cm]}, rowsep = 2pt, colsep = 4pt}
+                Cambio & Qué hace \\
+                Recorte & encuadra distinto la misma hoja \\
+                Volteos & espeja en horizontal y vertical \\
+                Rotación & gira hasta $\pm$15° \\
+            \end{tabla}
+    \end{minipage}
+    \vfill\vfill
+\end{diapo}
+
+% ---------------------------------------------------------------------
+\begin{diapo}{4.5}{De la imagen a la probabilidad}
     \centering
     \begin{tikzpicture}[
-            caja/.style={draw=borde, fill=white, align=center, font=\scriptsize, inner sep=4pt, minimum height=1.25cm},
-            flecha/.style={-{Stealth[length=2mm]}, gris, thick}]
-        \node[caja, text width=1.6cm] (img) {Foto\\ \dest{224 px}\\ (600 en B7)};
-        \node[caja, text width=3.6cm, right=0.4cm of img, fill=b7!8] (bb) {\dest{Backbone preentrenado}\\ en ImageNet\\ \textcolor{b7}{congelado}\\ \textcolor{naranja}{FT: últimos 3 bloques}};
-        \node[caja, text width=1.7cm, right=0.4cm of bb] (gap) {GAP\\ vector de\\ \dest{1.280}};
-        \node[caja, text width=1.9cm, right=0.4cm of gap, fill=verde!8] (head) {\dest{Cabeza propia}\\ Dropout 0,3\\ + Lineal (5)};
-        \node[caja, text width=2.1cm, right=0.4cm of head] (out) {Softmax\\ \dest{5}\\ probabilidades};
-        \draw[flecha] (img) -- (bb); \draw[flecha] (bb) -- (gap); \draw[flecha] (gap) -- (head); \draw[flecha] (head) -- (out);
-        \draw[flecha, clas] (gap.south) -- ++(0, -0.5) node[below, font=\scriptsize, text=clas] {RF · SVM · XGBoost · MLP (E6--E9)};
-    \end{tikzpicture}\par\vspace{0.25cm}
+            caja/.style={draw=borde, fill=white, align=center, font=\scriptsize, inner sep=4pt, minimum height=1.25cm, execute at begin node={\hyphenpenalty 10000\relax}},
+            flecha/.style={-{Stealth[length=2mm]}, gris, thick},
+            exp/.style={font=\scriptsize\bfseries, text=gris}]
+        % fila MobileNetV2
+        \node[caja, text width=1.2cm] (img1) {Foto\\ \dest{224 px}};
+        \node[caja, text width=4.0cm, right=0.4cm of img1, fill=mv2!8, draw=mv2] (bb1) {\textcolor{mv2}{\dest{MobileNetV2}}\\ preentrenada en ImageNet\\ congelada\\ \textcolor{naranja}{FT (E5): 30\% últimas capas}};
+        \node[caja, text width=1.55cm, right=0.4cm of bb1] (gap1) {vector de\\ \dest{1.280}};
+        \node[caja, text width=1.9cm, right=0.4cm of gap1] (head1) {\dest{Cabeza propia}\\ Dropout 0,3\\ + Lineal (5)};
+        % fila EfficientNet-B7
+        \node[caja, text width=1.2cm, below=0.75cm of img1] (img2) {Foto\\ \dest{600 px}};
+        \node[caja, text width=4.0cm, right=0.4cm of img2, fill=b7!8, draw=b7, minimum height=1.25cm] (bb2) {\textcolor{b7}{\dest{EfficientNet-B7}}\\ preentrenada en ImageNet\\ congelada};
+        \node[caja, text width=1.55cm, right=0.4cm of bb2] (gap2) {vector de\\ \dest{2.560}};
+        \node[caja, text width=1.9cm, right=0.4cm of gap2] (head2) {\dest{Cabeza propia}\\ Dropout 0,3\\ + Lineal (5)};
+        % salida común
+        \path (head1.east) -- (head2.east) coordinate[midway] (medio);
+        \node[caja, text width=1.9cm, right=0.6cm of medio, fill=verde!8] (out) {Softmax\\ \dest{5}\\ probabilidades};
+        % experimentos
+        \node[exp, above=1pt of bb1] {E1 · E2 · E5};
+        \node[exp, below=1pt of bb2] {E3 · E4};
+        % flechas
+        \draw[flecha] (img1) -- (bb1); \draw[flecha] (bb1) -- (gap1); \draw[flecha] (gap1) -- (head1);
+        \draw[flecha] (img2) -- (bb2); \draw[flecha] (bb2) -- (gap2); \draw[flecha] (gap2) -- (head2);
+        \draw[flecha] (head1.east) -- ++(0.3, 0) |- (out.west);
+        \draw[flecha] (head2.east) -- ++(0.3, 0) |- (out.west);
+        % clásicos
+        \draw[flecha, clas] (gap1.north) -- ++(0, 0.45) node[above, font=\scriptsize, text=clas] {RF · SVM · XGBoost (E6--E8)};
+        \draw[flecha, clas] (gap2.south) -- ++(0, -0.45) node[below, font=\scriptsize, text=clas] {RF · SVM · XGBoost (E6--E8)};
+    \end{tikzpicture}\par\vspace{0.3cm}
+    
+\end{diapo}
+
+% ---------------------------------------------------------------------
+\begin{diapo}{4.6}{Métricas: cómo se entrenó y cómo se evaluó}
+    \centering\vfill
+    \begin{tblr}{colspec = {X[1, l, t] X[1, l, t] X[1, l, t]}, width = \textwidth,
+                 rows = {bg=white}, hlines = {borde}, vlines = {borde}, rowsep = 2.5pt, colsep = 5pt,
+                 row{1, 4} = {bg=tinta, fg=white, font=\footnotesize\bfseries},
+                 row{2, 5} = {font=\footnotesize\bfseries, rowsep = 1.5pt}, row{3, 6} = {font=\scriptsize},
+                 cell{2}{1} = {fg=verde}, cell{2}{2} = {fg=azul}, cell{2}{3} = {fg=naranja},
+                 cell{5}{1-3} = {fg=tinta},
+                 hline{2} = {2pt, tinta}, hline{5} = {2pt, tinta}}
+        \SetCell[c=3]{l} Valores de entrenamiento & & \\
+        1. Aprender: función de pérdida & 2. Elegir la época: AUC & 3. Decidir: el umbral $\tau$ \\
+        Se usa \dest{entropía cruzada ponderada}: los errores en las clases con menos imágenes pesan más.
+        &
+        El early stopping: área bajo la curva ROC de \dest{enfermo vs. sana} en validación.\par\vspace{3pt}
+        Si no mejora en 4 épocas, se corta y se guarda la mejor.
+        &
+        Se dice \dest{sana} solo si su probabilidad supera $\tau$.\par\vspace{3pt}
+        \\
+        \SetCell[c=3]{l} Valores de prueba & & \\
+        Recall enfermo & Especificidad & macro-F1 \\
+        De las enfermas, ¿cuántas detecta? \textcolor{gris}{Es lo crítico.}
+        &
+        De las sanas, ¿cuántas reconoce?
+        &
+        Promedio del F1 de las 5 clases.
+        \\
+    \end{tblr}
+    \vfill\vfill
+\end{diapo}
+% ---------------------------------------------------------------------
+% Figura generada con scripts/curvas_entrenamiento.py a partir del historial de desarrollo/modelos/E*_v2_res.json
+\begin{diapo}{4.7}{Desempeño durante el entrenamiento}
+    \centering\vspace*{0.1cm}
+    \input{figuras/curvas_entrenamiento.tex}\par\vspace{0.25cm}
+    \begin{columns}[T, totalwidth=\textwidth]
+        \column{0.47\textwidth}\centering\footnotesize
+            Que baje significa que \dest{se equivoca cada vez menos} con las imágenes con las que aprende.
+        \column{0.47\textwidth}\centering\footnotesize
+            Que suba significa que \dest{separa mejor enfermas de sanas} en imágenes que no usó para aprender.
+    \end{columns}
+\end{diapo}
+
+% ---------------------------------------------------------------------
+% Figura generada con scripts/roc_e1_e5.py a partir de desarrollo/modelos/E*_v2_res.json
+\begin{diapo}{4.8}{Desempeño en test: curva ROC}
+    \centering\vspace*{0.1cm}
+    \input{figuras/roc_e1_e5.tex}
+    \fuente{Curva ROC de enfermo contra sana en el test balanceado (300 imágenes). Los puntos marcan cada modelo con su $\tau$ calibrado en validación.}
+\end{diapo}
+
+% ---------------------------------------------------------------------
+\begin{diapo}{4.9}{Matrices de confusión en test (E1--E5)}
+    \centering\vfill
+    \input{figuras/cm_test_e1_e5.tex}
+    \vfill
+    \fuentecentrada{Test balanceado (300 imágenes, 60 por clase). Filas: clase real; columnas: clase predicha (argmax). Azul: aciertos; rojo: errores. El recall de enfermo usa el $\tau$ calibrado en validación.}
+\end{diapo}
+
+% ---------------------------------------------------------------------
+\begin{diapo}{4.10}{Embeddings y modelos de ML clásicos}
+    \centering\vfill
     \footnotesize
-    \begin{tabla}{colspec = {Q[c, 0.7cm] Q[l, 2.8cm] Q[l, 5.2cm] Q[c, 1.3cm] Q[c, 1.1cm] Q[c, 1.2cm]}, rowsep = 0.5pt,
-                  row{6} = {bg=naranja!10}}
-        ID & Backbone & Estrategia & Aumento & Batch & Épocas \\
-        E1 & MobileNetV2 & se entrena solo la cabeza & no & 32 & 17 \\
-        E2 & MobileNetV2 & se entrena solo la cabeza & sí & 32 & 16 \\
-        E3 & EfficientNet-B7 & se entrena solo la cabeza & no & 4 & 9 \\
-        E4 & EfficientNet-B7 & se entrena solo la cabeza & sí & 4 & 9 \\
-        E5 & MobileNetV2 & \dest{fine-tuning} a partir de E1 & sí & 32 & 12 \\
-    \end{tabla}\par\vspace{0.08cm}
-    {\scriptsize Aumento: recorte aleatorio, volteos y rotación de $\pm$15°, sin tocar el color (el color es el síntoma). Cabeza: Adam, lr $10^{-3}$. Fine-tuning: AdamW con lr $10^{-4}$ en el backbone y $3\cdot10^{-4}$ en la cabeza, coseno y \emph{label smoothing} 0,1. Early stopping con paciencia 4.\par}
+    \begin{tabla}{colspec = {Q[l, 2.4cm] Q[c, 2.4cm] Q[c, 1.5cm] Q[c, 1.5cm] Q[c, 1.7cm] Q[c, 1.7cm]}, rowsep = 2.5pt, colsep = 5pt}
+        Modelo & Embeddings & AUC test & macro-F1 & Recall enfermo & Especifi\-cidad \\
+        E6 · RF & MobileNetV2 & 0,809 & 0,493 & 94,6\,\% & 41,7\,\% \\
+        E7 · SVM & MobileNetV2 & 0,810 & 0,485 & 87,1\,\% & 56,7\,\% \\
+        E8 · XGBoost & MobileNetV2 & 0,810 & 0,539 & 90,8\,\% & 48,3\,\% \\
+        E6 · RF & B7 & 0,808 & 0,530 & 92,5\,\% & 41,7\,\% \\
+        E7 · SVM & B7 & 0,851 & 0,566 & 90,8\,\% & 50,0\,\% \\
+        E8 · XGBoost & B7 & 0,839 & 0,573 & 90,8\,\% & 50,0\,\% \\
+    \end{tabla}\par\vspace{6pt}
+    {\scriptsize\color{gris} Referencia, cabeza propia: E1 (MobileNetV2) macro-F1 0,616; E4 (B7) 0,624.\par}
+    \vfill
 \end{diapo}
 
 % ---------------------------------------------------------------------
-\begin{diapo}{4.4}{Métricas: cómo se entrenó y cómo se evaluó}
-    \begin{columns}[T, totalwidth=\textwidth]
-        \column{0.32\textwidth}
-            \tarjetacolor{\linewidth}{verde}{1. Aprender: la pérdida}{%
-                Entropía cruzada ponderada, se usa en cada lote:\par\vspace{3pt}
-                \centering$\displaystyle \mathcal{L} = -\sum_{c} w_c\, y_c \log p_c$\par\vspace{3pt}\raggedright
-                Castiga más un error \dest{seguro} que uno dudoso, y los pesos $w_c$ compensan el desbalance de clases.}
-        \column{0.32\textwidth}
-            \tarjetacolor{\linewidth}{azul}{2. Elegir la época: AUC}{%
-                Al final de cada época, en \dest{validación}: área bajo la curva ROC de \dest{enfermo vs. sana}.\par\vspace{3pt}
-                \centering$\text{AUC} = P(s_{\text{enf}} > s_{\text{sana}})$\par\vspace{3pt}\raggedright
-                No depende de un umbral. Si no mejora en 4 épocas, se corta y se guarda la mejor.}
-        \column{0.32\textwidth}
-            \tarjetacolor{\linewidth}{naranja}{3. Decidir: el umbral $\tau$}{%
-                Se dice \dest{sana} solo si $P(\text{sana}) > \tau$; si no, gana la enfermedad más probable (argmax).\par\vspace{3pt}
-                $\tau$ es el menor valor que logra \dest{recall de enfermo $\geq$ 95\,\%} en validación, y se aplica sin tocar al test.}
-    \end{columns}
-    \vspace{0.35cm}
-    \begin{columns}[T, totalwidth=\textwidth]
-        \column{0.32\textwidth}\small
-            \dest{Recall enfermo}: de las enfermas, ¿cuántas detecta? \textcolor{gris}{Es lo crítico.}
-        \column{0.32\textwidth}\small
-            \dest{Especificidad}: de las sanas, ¿cuántas reconoce? \textcolor{gris}{Es el costo de la prioridad.}
-        \column{0.32\textwidth}\small
-            \dest{macro-F1}: promedio del F1 de las 5 clases. \textcolor{gris}{Mide si acierta la enfermedad.}
-    \end{columns}
-\end{diapo}
-
-% ---------------------------------------------------------------------
-\begin{diapo}{4.5}{Resultados}
+\begin{diapo}{4.11}{Resultados}
     \centering\scriptsize
-    \begin{tabla}{colspec = {Q[l, 4.9cm] Q[c, 1.15cm] Q[c, 1.15cm] Q[c, 1.35cm] Q[c, 1.35cm] Q[c, 1.5cm] Q[c, 1.05cm]},
-                  rowsep = 1pt, colsep = 4pt, row{6} = {bg=naranja!12, font=\bfseries}, row{8} = {fg=gris}}
+    \begin{tabla}{colspec = {Q[l, 5.6cm] Q[c, 1.05cm] Q[c, 1.1cm] Q[c, 1.25cm] Q[c, 1.3cm] Q[c, 1.4cm] Q[c, 1.0cm]},
+                  rowsep = 1pt, colsep = 4pt, row{2} = {bg=verde!12, font=\bfseries}, row{5} = {bg=verde!12, font=\bfseries}, row{6} = {bg=verde!12, font=\bfseries}}
         Modelo & AUC val & AUC test & macro-F1 test & Recall enfermo & Especifi\-cidad & ms/img \\
-        E1 · MobileNetV2, cabeza & 0,902 & 0,845 & 0,616 & 92,1\,\% & 53,3\,\% & 20 \\
-        E2 · MobileNetV2, cabeza + aumento & 0,896 & 0,844 & 0,599 & 91,3\,\% & 51,7\,\% & 17 \\
-        E3 · EfficientNet-B7, cabeza & 0,919 & 0,852 & 0,621 & 92,1\,\% & 45,0\,\% & 83 \\
         E4 · EfficientNet-B7, cabeza + aumento & 0,927 & 0,857 & 0,624 & 92,9\,\% & 58,3\,\% & 74 \\
+        E3 · EfficientNet-B7, cabeza & 0,919 & 0,852 & 0,621 & 92,1\,\% & 45,0\,\% & 83 \\
+        E7 · SVM, embeddings de B7 & 0,919 & 0,851 & 0,566 & 90,8\,\% & 50,0\,\% & 89 \\
+        E1 · MobileNetV2, cabeza & 0,902 & 0,845 & 0,616 & 92,1\,\% & 53,3\,\% & 20 \\
         E5 · MobileNetV2, fine-tuning & 0,938 & 0,845 & 0,650 & 89,6\,\% & 60,0\,\% & 15 \\
-        E9 · MLP sobre embeddings de B7 & 0,919 & 0,860 & 0,628 & 92,1\,\% & 50,0\,\% & 78 \\
-        Ensamble E5 + E4 + E3 & 0,944 & 0,876 & 0,668 & 91,3\,\% & 65,0\,\% & $\approx$ 170 \\
-    \end{tabla}\par\vspace{0.15cm}
-    \raggedright\footnotesize
-    \begin{itemize}\setlength{\itemsep}{1pt}
-        \item El \dest{fine-tuning} sube el macro-F1 de MobileNetV2 de 0,616 a \dest{0,650} sin costo extra en el celular: queda por encima de B7.
-        \item El ensamble es el mejor, pero suma tres redes (\dest{$\approx$ 520 MB}): no sirve para el campo.
-        \item En el test extendido (752 imágenes) el recall de enfermo de E5 llega al \dest{96,7\,\%}. Con 240 enfermas, diferencias de $\pm$4 puntos no son concluyentes.
-    \end{itemize}
-    \fuente{Test balanceado de 300 imágenes; recall y especificidad con el $\tau$ calibrado en validación. RF, SVM y XGBoost quedaron por debajo (macro-F1 0,49 a 0,57).}
+        E2 · MobileNetV2, cabeza + aumento & 0,896 & 0,844 & 0,599 & 91,3\,\% & 51,7\,\% & 17 \\
+        E8 · XGBoost, embeddings de B7 & 0,910 & 0,839 & 0,573 & 90,8\,\% & 50,0\,\% & 79 \\
+        E8 · XGBoost, embeddings de MobileNetV2 & 0,902 & 0,810 & 0,539 & 90,8\,\% & 48,3\,\% & 26 \\
+        E7 · SVM, embeddings de MobileNetV2 & 0,893 & 0,810 & 0,485 & 87,1\,\% & 56,7\,\% & 29 \\
+        E6 · RF, embeddings de MobileNetV2 & 0,872 & 0,809 & 0,493 & 94,6\,\% & 41,7\,\% & 145 \\
+        E6 · RF, embeddings de B7 & 0,883 & 0,808 & 0,530 & 92,5\,\% & 41,7\,\% & 192 \\
+    \end{tabla}
 \end{diapo}
 
 % ---------------------------------------------------------------------
-\begin{diapo}{4.6}{Matrices de confusión del modelo elegido (E5)}
-    \begin{columns}[c, totalwidth=\textwidth]
-        \column{0.34\textwidth}
-            \centering\input{figuras/cm_E5_train.tex}
-        \column{0.34\textwidth}
-            \centering\input{figuras/cm_E5_val.tex}
-        \column{0.30\textwidth}
-            \footnotesize
-            \begin{itemize}\setlength{\itemsep}{5pt}
-                \item De \dest{83,5\,\%} en entrenamiento a \dest{74,3\,\%} en validación: hay algo de \dest{sobreajuste}.
-                \item La confusión más grande es \dest{CMD $\to$ CGM}: dos virosis que dejan la hoja moteada.
-                \item \dest{CBB} recibe errores de casi todas las clases: es la minoritaria.
-                \item Enfermas que se escapan como sanas en validación: \dest{44 de 749} (5,9\,\%).
-            \end{itemize}
-            \vspace{0.1cm}
-            {\tiny\color{gris}Filas: clase real; columnas: clase predicha (argmax, sin $\tau$). Azul: aciertos; rojo: errores.\par}
-    \end{columns}
-\end{diapo}
-
-% ---------------------------------------------------------------------
-\begin{diapo}{4.7}{Tiempo de entrenamiento y equipo utilizado}
-    \begin{columns}[c, totalwidth=\textwidth]
-        \column{0.58\textwidth}
-            \centering
-            \tarjeta{\begin{tikzpicture}[x=0.042cm]
-                \node[font=\small\bfseries, text=tinta, anchor=west] at (-48, 5.6) {Tiempo total de entrenamiento (minutos)};
-                \barra{4.7}{16.5}{mv2}{E1 · MV2}{16,5 \textcolor{gris}{\mdseries(17 ép. × 56 s)}}
-                \barra{3.85}{11.9}{mv2!70}{E2 · MV2 + aum.}{11,9 \textcolor{gris}{\mdseries(16 × 44 s)}}
-                \barra{3.0}{94.9}{b7}{E3 · B7}{94,9 \textcolor{gris}{\mdseries(9 × 10,3 min)}}
-                \barra{2.15}{96.4}{b7!70}{E4 · B7 + aum.}{96,4 \textcolor{gris}{\mdseries(9 × 10,4 min)}}
-                \barra{1.3}{10.0}{naranja}{E5 · MV2 FT}{10,0 \textcolor{gris}{\mdseries(12 × 48 s)}}
-                \draw[gris] (0, 0.85) -- (0, 5.15);
-                \node at (148, 0.5) {};
-            \end{tikzpicture}}\par\vspace{0.15cm}
-            \small Una época de B7 tarda \dest{11 veces más} que una de MobileNetV2.
-        \column{0.40\textwidth}
+\begin{diapo}{4.12}{Tiempo de entrenamiento y equipo utilizado}
+    \begin{columns}[T, totalwidth=\textwidth]
+        \column{0.66\textwidth}
+            \centering\scriptsize
+            \begin{tabla}{colspec = {Q[l, 2.3cm] Q[c, 0.8cm] Q[c, 1.35cm] Q[c, 1.25cm] Q[c, 0.85cm] Q[c, 1.1cm]}, rowsep = 1.5pt, colsep = 4pt,
+                          row{2} = {bg=verde!12, font=\bfseries}}
+                Modelo & Épocas & Entrena\-miento (min) & Inferencia (ms/img) & Disco (MB) & Memoria (MB) \\
+                E1 · MV2, cabeza & 17 & 16,5 & 20,2 & 9 & 22 \\
+                E2 · MV2 + aum. & 16 & 11,9 & 17,0 & 9 & 22 \\
+                E3 · B7, cabeza & 9 & 94,9 & 83,0 & 257 & 466 \\
+                E4 · B7 + aum. & 9 & 96,4 & 73,7 & 257 & 466 \\
+                E5 · MV2 FT & 12 & 10,0 & 14,8 & 9 & 22 \\
+                E6 · RF (B7) & -- & 0,2 & 192 & 301 & 511 \\
+                E7 · SVM (B7) & -- & 3,3 & 89 & 302 & 511 \\
+                E8 · XGBoost (B7) & -- & 3,6 & 79 & 260 & 469 \\
+            \end{tabla}\par\vspace{0.15cm}
+            \vspace{0.1cm}\small Una época de B7 tarda \dest{11 veces más} que una de MobileNetV2.
+        \column{0.32\textwidth}
             \tarjetacolor{\linewidth}{tinta}{Equipo de entrenamiento}{%
                 \renewcommand{\arraystretch}{1.25}%
                 \begin{tabular}{@{}l@{\hspace{6pt}}l@{}}
-                    CPU & AMD Ryzen 3 3200G (4 núcleos) \\
+                    CPU & Ryzen 3 3200G \\
                     RAM & 16 GB \\
-                    GPU & NVIDIA GTX 1660 SUPER, 6 GB \\
-                    Software & Python 3.12 · PyTorch 2.14 \\
-                             & CUDA 12.6 · timm 1.0.30 \\
-                             & scikit-learn · XGBoost \\
-                    Precisión & mixta (fp16, AMP) \\
+                    GPU & GTX 1660 SUPER\\ & 6 GB \\
+                    Software & Python 3.12\\ & PyTorch 2.14 \\
                     Batch & 32 en MV2 · \dest{4 en B7} \\
-                \end{tabular}\par\vspace{4pt}
-                B7 a 600 px no entra en 6 GB con lotes grandes: con solo 8 imágenes ya ocupa 1,8 GB en inferencia.}
+                \end{tabular}}
     \end{columns}
+\end{diapo}
+
+% ---------------------------------------------------------------------
+\begin{diapo}{4.13}{Matrices de confusión del modelo elegido (E1)}
+    \begin{columns}[c, totalwidth=\textwidth]
+        \column{0.34\textwidth}
+            \centering\input{figuras/cm_E1_val.tex}
+        \column{0.34\textwidth}
+            \centering\input{figuras/cm_E1_test.tex}
+        \column{0.30\textwidth}
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{4pt}
+                \item En test, \dest{19 de 240} enfermas pasan como sanas: recall de enfermo \dest{92,1\,\%}, el mismo de la tabla de resultados.
+                \item Confusión más frecuente en validación: \dest{CMD $\to$ CGM}.
+            \end{itemize}\vspace{4pt}
+            {\tiny\color{gris}Sana solo si P(sana) supera $\tau = 0{,}38$.\par}
+    \end{columns}
+\end{diapo}
+
+% ---------------------------------------------------------------------
+\begin{diapo}{4.14}{Explicabilidad del modelo elegido (E1)}
+    \centering\vspace*{0.35cm}
+    \setlength{\ladoexp}{2.5cm}%
+    \begin{tikzpicture}
+        \node[font=\scriptsize\bfseries, text=gris, rotate=90, anchor=south] at (-1.33,-1.25) {Foto};
+        \node[font=\scriptsize\bfseries, text=gris, rotate=90, anchor=south] at (-1.33,-3.85) {LIME};
+        \casoexp{0}{acierto_enf}{verde}{Acierto}{CBB $\to$ CBB · 0,99}
+        \casoexp{2.7}{acierto_sana}{verde}{Acierto}{sana $\to$ sana · 0,94}
+        \casoexp{5.4}{fn_1}{rojo}{Falso negativo}{CBB $\to$ sana · 0,83}
+        \casoexp{8.1}{fn_2}{rojo}{Falso negativo}{CBSD $\to$ sana · 0,70}
+    \end{tikzpicture}
+    \vfill
+    {\scriptsize\color{texto} Cómo leer cada etiqueta: \textbf{clase real $\to$ lo que predijo el modelo · probabilidad que le dio a esa predicción}.\\ En la fila LIME, el \textbf{contorno amarillo} marca las zonas en las que más se apoyó para decidir.\par}
+    \vspace{0.1cm}
+\end{diapo}
+
+% ---------------------------------------------------------------------
+\begin{diapo}{4.15}{Qué empeoró el fine-tuning (E1 $\to$ E5)}
+    \centering
+    \begin{tikzpicture}
+        \casoft{0}{ft_enferma}{Enferma (CBB) que E1 detectaba y E5 da como sana}{verde}{CBB}{rojo}{sana}{%
+            P(sana): E1 \dest{0,22} $\to$ E5 \dest{0,67}}
+        \casoft{-3.2}{ft_sana}{Sana que E1 acertaba y E5 marca como enferma}{verde}{sana}{rojo}{CGM}{%
+            P(sana): E1 \dest{0,68} $\to$ E5 \dest{0,31}}
+    \end{tikzpicture}
+    \fuente{Sana solo si P(sana) supera $\tau$ (E1 0,38; E5 0,39).}
+\end{diapo}
+
+% ---------------------------------------------------------------------
+\begin{diapo}{4.16}{Comparación con otros trabajos}
+    \centering\vfill
+    \scriptsize
+    \begin{tabla}{colspec = {Q[l, 3.9cm] Q[l, 2.7cm] Q[c, 1.4cm] Q[c, 1.3cm] Q[c, 1.75cm] Q[c, 1.5cm]}, rowsep = 1pt, colsep = 4pt,
+                  row{2} = {bg=verde!12, font=\bfseries}}
+        Trabajo & Modelo & Exactitud & macro-F1 & Enfermas como sanas & Especifi\-cidad \\
+        Este trabajo (2026), E1 & MobileNetV2 & 61,0\,\% & 0,616 & 7,9\,\% & 53,3\,\% \\
+        Paiva-Peredo (2022) & DenseNet169 & 74,8\,\% & 0,59 & $\approx$ 8\,\% & 61\,\% \\
+        Paiva-Peredo (2022) & MobileNetV2 & 71,2\,\% & 0,55 & -- & -- \\
+        iCassava (2019) & ResNet (top 3) & $\approx$ 93\,\% & -- & -- & -- \\
+        Kaggle (2020), ganador & ensamble de CNN & 91,3\,\% & -- & -- & -- \\
+    \end{tabla}\par\vspace{0.25cm}
+    \scriptsize
+    \begin{tabla}{colspec = {Q[l, 2.9cm] Q[l, 7.3cm] Q[c, 3.0cm]}, rowsep = 1pt, colsep = 4pt,
+                  row{2} = {bg=verde!12}}
+        Trabajo & Cómo está formado el test & Si siempre dijera CMD \\
+        Este trabajo & 300 fotos, \dest{60 por clase} (balanceado) & 20\,\% \\
+        Paiva-Peredo (2022) & 2.140 fotos, 10\,\% al azar del dataset 2020 (desbalanceado) & $\approx$ 61\,\% \\
+        iCassava (2019) & 3.774: CMD 1.773 · CBSD 963 · CGM 516 · CBB 311 · sana 211 & 47\,\% \\
+        Kaggle (2020) & test oculto (no se publica) & $\approx$ 61\,\%\textsuperscript{*} \\
+    \end{tabla}
+    \vfill
 \end{diapo}

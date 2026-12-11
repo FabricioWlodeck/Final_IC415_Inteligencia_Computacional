@@ -49,7 +49,7 @@
 \node[font=\scriptsize\bfseries, text=tinta] at (3+0.5,0+0.5) {3};
 \fill[azul!71!white] (4,0) rectangle ++(1,1);
 \node[font=\scriptsize\bfseries, text=white] at (4+0.5,0+0.5) {66};
-\draw[borde] (0,0) grid (5,5);
+\draw[borde, step=1] (0,0) grid (5,5);
 \node[font=\tiny, anchor=east] at (0,4+0.5) {CBB};
 \node[font=\tiny, rotate=0] at (0+0.5,-0.3) {CBB};
 \node[font=\tiny, anchor=east] at (0,3+0.5) {CBSD};
@@ -64,4 +64,5 @@
 \node[font=\tiny, text=gris] at (2.5,-0.8) {predicha};
 \node[font=\small\bfseries, text=tinta] at (2.5,5.45) {Validación};
 \node[font=\scriptsize, text=gris] at (2.5,-1.35) {n = 842 · exactitud 74,3\,\%};
+\node[font=\scriptsize, text=tinta, align=center] at (2.5,-2.25) {Recall enfermo 94,1\,\%\\ Sanas como enfermas 29,0\,\%};
 \end{tikzpicture}

@@ -8,12 +8,12 @@
             \includegraphics[width=\linewidth]{celular_mandioca.pdf}
         \column{0.54\textwidth}
             \footnotesize
-            \begin{itemize}\setlength{\itemsep}{5pt}
-                \item \dest{MobileNetV2 con fine-tuning} es el mejor equilibrio: macro-F1 de 0,65, AUC de validación de 0,94, \dest{9 MB} y \dest{15 ms} por foto.
-                \item \dest{EfficientNet-B7 no paga su costo}: 28 veces más pesado y 5 veces más lento, sin mejores resultados.
-                \item Con el umbral $\tau$, \dest{9 de cada 10} plantas enfermas no pasan como sanas (96,7\,\% en el test extendido); el precio son falsas alarmas en las sanas.
-                \item Los errores más frecuentes son entre \dest{enfermedades con síntomas parecidos} (CMD y CGM), no entre sana y enferma.
-                \item El modelo aprendió con fotos de \dest{Uganda}: para usarlo en Misiones hay que validarlo con fotos y enfermedades locales.
+            \begin{itemize}\setlength{\itemsep}{3pt}
+                \item MobileNetV2 (E1) es el mejor equilibrio: da resultados cercanos a los de modelos pesados y es hasta 4,1 veces más rápido (20 ms contra 83 ms por foto).
+                \item EfficientNet-B7 (E4) da algo mejor AUC de test (0,857 contra 0,845) y recall de enfermo (92,9\,\% contra 92,1\,\%), pero es poco realista en celulares: pesa 28 veces más.
+                \item El fine-tuning (E5) no cambió la velocidad, porque es la misma red, y bajó el recall de enfermo en test de 92,1\,\% a 89,6\,\%, aunque mejoró el macro-F1 y la especificidad.
+                \item Los errores más frecuentes son entre enfermedades con síntomas parecidos (CMD y CGM), no entre sana y enferma.
+                \item El modelo aprendió con fotos de Uganda: para mejorar su uso en nuestra región habría que validarlo con fotos y enfermedades locales.
             \end{itemize}
     \end{columns}
 \end{diapo}
@@ -24,9 +24,13 @@
             \centering
             \includegraphics[height=7.3cm]{mandioca_1.png}
         \column{0.48\textwidth}
-            % Listado pendiente: completar más adelante
-            % \begin{itemize}
-            %     \item ...
-            % \end{itemize}
+            \small
+            \begin{itemize}\setlength{\itemsep}{9pt}
+                \item Probar más modelos, CNN y de ML.
+                \item Entrenar el modelo elegido con todos los datos.
+                \item Evaluarlo ante enfermedades locales que no aprendió.
+                \item Sumar fotos de patologías comunes de la zona para su entrenamiento, como el mosaico 
+común de la mandioca  (\emph{CsCMV}).
+            \end{itemize}
     \end{columns}
 \end{diapo}
