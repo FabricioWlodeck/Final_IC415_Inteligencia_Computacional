@@ -9,11 +9,11 @@
         \column{0.54\textwidth}
             \footnotesize
             \begin{itemize}\setlength{\itemsep}{3pt}
-                \item MobileNetV2 (E1) es el mejor equilibrio: da resultados cercanos a los de modelos pesados y es hasta 4,1 veces más rápido (20 ms contra 83 ms por foto).
-                \item EfficientNet-B7 (E4) da algo mejor AUC de test (0,857 contra 0,845) y recall de enfermo (92,9\,\% contra 92,1\,\%), pero es poco realista en celulares: pesa 28 veces más.
-                \item El fine-tuning (E5) no cambió la velocidad, porque es la misma red, y bajó el recall de enfermo en test de 92,1\,\% a 89,6\,\%, aunque mejoró el macro-F1 y la especificidad.
+                \item MobileNetV2 (E1) es el mejor equilibrio, da resultados cercanos a los de modelos pesados y es hasta 4,1 veces más rápido (20 ms contra 83 ms por foto).
+                \item EfficientNet-B7 (E4) da algo mejores metricas pero pesa 28 veces más.
+                \item El fine-tuning (E5) mejoró el macro-F1 y la especificidad pero bajó el recall de enfermo en test de 92,1\,\% a 89,6\,\%.
                 \item Los errores más frecuentes son entre enfermedades con síntomas parecidos (CMD y CGM), no entre sana y enferma.
-                \item El modelo aprendió con fotos de Uganda: para mejorar su uso en nuestra región habría que validarlo con fotos y enfermedades locales.
+                \item El modelo aprendió con fotos de Uganda, para mejorar su uso en nuestra región habría que validarlo con fotos y enfermedades locales.
             \end{itemize}
     \end{columns}
 \end{diapo}
